@@ -1,6 +1,6 @@
 import type { Bone, Skin } from './index.js'
 import { path } from './art.js'
-import { adultExpressions } from './expressions.js'
+import { adultExpressions, crying, tear } from './expressions.js'
 
 type Limb = 'Thigh' | 'Shin' | 'Foot' | 'Arm' | 'Forearm' | 'Hand'
 type Part = 'hair' | 'head' | 'neck' | 'torso' | `${'left' | 'right'}${Limb}`
@@ -57,6 +57,8 @@ export function createAdult({
             layer: 5,
         },
         { id: 'head', parent: 'neck', x: 0, y: -59, svg: head },
+        { id: 'leftTear', parent: 'head', x: -35, y: 10, svg: tear, hidden: true, layer: 1 },
+        { id: 'rightTear', parent: 'head', x: 35, y: 10, svg: tear, hidden: true, layer: 1 },
         ...['hair', 'eyes', 'brows', 'mouth'].map((id) => ({
             id,
             parent: 'head',
@@ -128,5 +130,10 @@ export function createAdult({
     for (const bone of bones) {
         if (Object.hasOwn(parts, bone.id)) bone.svg = parts[bone.id as Part]
     }
-    return { bones, initial: 'calm-happy', faces: structuredClone(adultExpressions) }
+    return {
+        bones,
+        initial: 'calm-happy',
+        faces: structuredClone(adultExpressions),
+        effects: { crying },
+    }
 }

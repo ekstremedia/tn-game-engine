@@ -1,13 +1,28 @@
+import type { Clip } from './index.js'
 import { ink, path } from './art.js'
 
 const worried = path('M-48 -12 Q-34 -11 -24 -23 M24 -23 Q34 -11 48 -12', 'none', 5, '#653d31')
 const frown = path('M-11 32 Q0 20 11 32')
-const tears = path(
-    'M-35 9 Q-48 32 -35 32 Q-22 32 -35 9 M35 9 Q22 32 35 32 Q48 32 35 9',
-    '#82d9ff',
-    2,
-    '#287aa8',
-)
+export const tear =
+    path('M0 0 C-16 21 16 21 0 0Z', '#82d9ff', 1.5, '#287aa8') +
+    path('M-2 8 v3', 'none', 2, '#ffffff')
+
+/** Stagger the drops. A paused first frame still shows tears at both eyes. */
+export const crying: Clip = (slot, timeline) => {
+    for (const [name, delay] of [
+        ['leftTear', 0],
+        ['rightTear', 0.22],
+    ] as const) {
+        const drop = slot(name)
+        drop.alpha = 1
+        drop.y = 0
+        drop.scale.set(0.6)
+        timeline
+            .to(drop.scale, { x: 1, y: 1, duration: 0.24 }, delay)
+            .to(drop, { y: 54, ease: 'power2.in', duration: 0.65 }, delay + 0.12)
+            .to(drop, { alpha: 0, duration: 0.14 }, delay + 0.63)
+    }
+}
 const squeezed = path('M-42 -2 L-24 5 L-42 10 M42 -2 L24 5 L42 10')
 const smile = path('M-12 23 Q0 36 12 23')
 const eyes = path('M-41 8 Q-32 -6 -21 7 M21 7 Q32 -6 41 8')
@@ -38,7 +53,7 @@ export const adultExpressions = {
     },
     sad: { eyes: open, brows: worried, mouth: frown },
     crying: {
-        eyes: tears + squeezed,
+        eyes: squeezed,
         brows: worried,
         mouth: path('M-13 35 Q0 11 13 35 Q0 31 -13 35Z', '#792d39', 3),
     },

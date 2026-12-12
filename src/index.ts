@@ -7,11 +7,17 @@ export type Bone = {
     x: number
     y: number
     svg?: string
+    hidden?: boolean
     mirror?: boolean
     layer?: number
 }
 export type Clip = (joint: (id: string) => Container, timeline: gsap.core.Timeline) => void
-export type Skin = { bones: Bone[]; faces: Record<string, Record<string, string>>; initial: string }
+export type Skin = {
+    bones: Bone[]
+    faces: Record<string, Record<string, string>>
+    initial: string
+    effects?: Record<string, Clip>
+}
 
 export class Actor {
     readonly root = new Container()
@@ -19,6 +25,8 @@ export class Actor {
     private slots = new Map<string, Graphics>()
     private overlay = new Graphics()
     private timeline?: gsap.core.Timeline
+    private effect?: gsap.core.Timeline
+    private effectSlots = new Set<Graphics>()
     private debug = false
     constructor(
         private skin: Skin,
@@ -32,6 +40,7 @@ export class Actor {
             this.joints.set(bone.id, joint)
             joint.zIndex = bone.layer ?? 0
             const art = joint.addChild(new Graphics(bone.svg ? geometry(bone.svg) : geometry('')))
+            if (bone.hidden) art.visible = false
             if (bone.mirror) art.scale.x = -1
             this.slots.set(bone.id, art)
         }
@@ -47,10 +56,26 @@ export class Actor {
     express(name: string) {
         const face = this.skin.faces[name]
         if (!Object.hasOwn(this.skin.faces, name)) throw Error('Unknown expression ' + name)
+        this.effect?.kill()
+        this.effect = undefined
+        for (const graphic of this.effectSlots) graphic.visible = false
+        this.effectSlots.clear()
         for (const [slot, svg] of Object.entries(face)) {
             const graphic = this.slots.get(slot)
             if (!graphic) throw Error('Missing slot ' + slot)
             graphic.context = this.geometry(svg)
+        }
+        // Animate the artwork inside its joint so pose resets preserve the effect.
+        const effect = this.skin.effects?.[name]
+        if (effect) {
+            this.effect = gsap.timeline({ paused: true, repeat: -1 })
+            effect((id) => {
+                const graphic = this.slots.get(id)
+                if (!graphic) throw Error('Missing slot ' + id)
+                graphic.visible = true
+                this.effectSlots.add(graphic)
+                return graphic
+            }, this.effect)
         }
     }
     private reset() {
@@ -79,6 +104,7 @@ export class Actor {
     update(seconds: number) {
         const t = this.timeline
         if (t) t.totalTime(t.totalTime() + seconds)
+        if (this.effect) this.effect.totalTime(this.effect.totalTime() + seconds)
         if (!this.debug) return
         const g = this.overlay.clear()
         for (const { id, parent } of this.skin.bones) {
@@ -92,6 +118,7 @@ export class Actor {
     }
     destroy() {
         this.timeline?.kill()
+        this.effect?.kill()
         this.root.destroy({ children: true })
     }
 }

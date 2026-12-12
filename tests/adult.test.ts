@@ -71,3 +71,27 @@ test('adult expressions replace every face slot and restore the original smile',
     assert.equal(unique.size, faces.length)
     assert.throws(() => actor.express('unknown'), /Unknown expression/)
 })
+
+test('tears fall, repeat across clip changes and stop when the face changes', (t) => {
+    const context = new GraphicsContext()
+    const actor = new Actor(terje, () => context)
+    t.after(() => {
+        actor.destroy()
+        context.destroy()
+    })
+    const left = actor.joint('leftTear').getChildAt<Graphics>(0)
+    const right = actor.joint('rightTear').getChildAt<Graphics>(0)
+    assert.ok(!left.visible && !right.visible)
+    actor.express('crying')
+    actor.update(0.5)
+    assert.ok(left.visible && right.visible && left.y > right.y && right.y > 0)
+    const y = left.y
+    actor.play(walk)
+    actor.update(0.1)
+    assert.ok(left.y > y)
+    actor.update(0.45)
+    assert.ok(left.y < y)
+    actor.express('sad')
+    actor.update(1)
+    assert.ok(!left.visible && !right.visible)
+})
