@@ -1,6 +1,14 @@
-import { Engine, idle, wave, walk } from './src/index.ts'
-import { terje } from './src/terje.ts'
-const find = (s) => document.querySelector(s)
+import { Engine, idle, wave, walk } from './src/index.js'
+import { terje } from './src/terje.js'
+function find<T extends HTMLElement = HTMLElement>(selector: string) {
+    const element = document.querySelector<T>(selector)
+    if (!element) throw Error('Missing playground control ' + selector)
+    return element
+}
+const expression = find<HTMLSelectElement>('select')
+const skeleton = find<HTMLInputElement>('[type=checkbox]')
+const speed = find<HTMLInputElement>('[type=range]')
+const pause = find<HTMLButtonElement>('#pause')
 const engine = await Engine.mount(find('#stage'))
 const actor = engine.add(terje)
 const { app } = engine
@@ -25,31 +33,31 @@ for (const [name, clip] of Object.entries({ Idle: idle, Wave: wave, Walk: walk }
     find('nav').append(button)
 }
 for (const face of Object.keys(terje.faces))
-    find('select').add(new Option(face.replace('-', ' '), face))
-find('select').onchange = (e) => {
-    actor.express(e.target.value)
+    expression.add(new Option(face.replace('-', ' '), face))
+expression.onchange = () => {
+    actor.express(expression.value)
     app.render()
 }
-find('[type=checkbox]').onchange = (e) => {
-    actor.showSkeleton(e.target.checked)
+skeleton.onchange = () => {
+    actor.showSkeleton(skeleton.checked)
     app.render()
 }
-find('[type=range]').oninput = (e) => {
-    engine.speed = Number(e.target.value)
-    find('output').value = engine.speed + '×'
+speed.oninput = () => {
+    engine.speed = speed.valueAsNumber
+    find<HTMLOutputElement>('output').value = engine.speed + '×'
 }
-find('#pause').onclick = (e) => {
+pause.onclick = () => {
     if (app.ticker.started) {
         engine.pause()
-        e.target.textContent = 'Resume'
+        pause.textContent = 'Resume'
     } else {
         engine.resume()
-        e.target.textContent = 'Pause'
+        pause.textContent = 'Pause'
     }
 }
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    find('#pause').disabled = true
-    find('#pause').textContent = 'Reduced motion'
+    pause.disabled = true
+    pause.textContent = 'Reduced motion'
 }
 app.ticker.add(() => {
     if (app.ticker.lastTime % 500 < 20)

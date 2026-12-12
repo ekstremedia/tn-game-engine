@@ -10,10 +10,10 @@ test('Terje playground and standalone package', async (t) => {
     const browser = await chromium.launch({ executablePath: process.env.CHROME })
     t.after(() => browser.close())
     const page = await browser.newPage()
-    const errors = []
+    const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     page.setDefaultTimeout(6000)
-    await page.goto(server.resolvedUrls.local[0])
+    await page.goto(server.resolvedUrls!.local[0])
     await page.getByText('Wave', { exact: true }).click()
     await page.locator('select').selectOption('happy')
     await page.locator('input[type=checkbox]').check()
@@ -23,7 +23,7 @@ test('Terje playground and standalone package', async (t) => {
     await page.getByText('Resume', { exact: true }).click()
     await page.getByText('Walk', { exact: true }).click()
     await page.setViewportSize({ width: 375, height: 760 })
-    await page.waitForFunction(() => document.querySelector('canvas').clientWidth < 375)
+    await page.waitForFunction(() => document.querySelector('canvas')!.clientWidth < 375)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 375))
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.reload()

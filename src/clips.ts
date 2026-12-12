@@ -31,33 +31,46 @@ export const wave: Clip = (joint, t) => {
         .to(joint('rightArm'), { angle: -20, duration: 0.4 }, '<')
         .to(joint('head'), { angle: 0, duration: 0.4 }, '<')
 }
-export const walk: Clip = (joint, t) => {
+
+/** Front-facing walk in place. One second covers a left and a right step. */
+export const walk: Clip = (joint, timeline) => {
     stand(joint)
-    for (const [side, offset] of [
-        ['left', 0],
-        ['right', 0.5],
-    ] as const) {
-        const leg = joint(side + 'Thigh'),
-            arm = joint(side + 'Arm')
-        const sign = offset === 0 ? 1 : -1
-        const swing = { duration: 0.5, ease: 'sine.inOut', repeat: 1, yoyo: true }
-        t.fromTo(
-            leg,
-            { angle: leg.angle + sign * 17 },
-            { ...swing, angle: leg.angle - sign * 17 },
-            0,
-        )
-            .fromTo(
-                arm,
-                { angle: arm.angle - sign * 16 },
-                { ...swing, angle: arm.angle + sign * 16 },
-                0,
-            )
-            .to(joint(side + 'Shin'), { angle: 28, duration: 0.25, yoyo: true, repeat: 1 }, offset)
+    const pelvis = joint('pelvis')
+    const restY = pelvis.y
+    const torso = joint('torso')
+    const legs = (['left', 'right'] as const).map((side) => {
+        const thigh = joint(side + 'Thigh')
+        const shin = joint(side + 'Shin')
+        const foot = joint(side + 'Foot')
+        return {
+            thigh,
+            shin,
+            foot,
+            upper: shin.y,
+            lower: foot.y,
+            arm: joint(side + 'Arm'),
+            sign: side === 'left' ? -1 : 1,
+        }
+    })
+    const cycle = { phase: 0 }
+    function pose() {
+        const weight = Math.sin(cycle.phase)
+        const sway = 3 * weight
+        const rise = 2 * weight ** 2
+        pelvis.position.set(sway, restY - rise)
+        torso.angle = -weight * 1.5
+        for (const { thigh, shin, foot, upper, lower, arm, sign } of legs) {
+            // Foreshorten the swinging leg. Squaring the lift eases both landings.
+            const lift = upper * 0.3 * Math.max(0, -sign * weight) ** 2
+            shin.y = upper - lift / 2
+            // Cancel hip travel at the ankle while the supporting shoe stays flat.
+            thigh.rotation = Math.asin((sway - sign * 3) / shin.y)
+            shin.rotation = -thigh.rotation
+            foot.angle = 0
+            foot.y = lower + upper - shin.y * Math.cos(thigh.rotation) + rise - lift
+            arm.angle = -sign * 20 + 10 * Math.cos(cycle.phase)
+        }
     }
-    t.to(
-        joint('pelvis'),
-        { y: '-=5', duration: 0.25, yoyo: true, repeat: 3, ease: 'sine.inOut' },
-        0,
-    )
+    pose()
+    timeline.to(cycle, { phase: Math.PI * 2, duration: 1, ease: 'none', onUpdate: pose })
 }

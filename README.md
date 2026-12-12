@@ -5,9 +5,9 @@ A TypeScript engine for 2D browser games and animated website characters.
 
 ## Try the playground
 
-Use Node 22.12+ and Yarn Classic. Run `yarn install --frozen-lockfile` and `yarn dev`, then open the printed URL. Switch between idle, wave and walk, change expressions, reveal the joints or adjust playback speed. The playground respects reduced motion.
+Use Node 22.18+ and Yarn Classic. Run `yarn install --frozen-lockfile` and `yarn dev`, then open the printed URL. Switch between idle, wave and walk, change expressions, reveal the joints or adjust playback speed. The playground respects reduced motion.
 
-Run `yarn build` for the library and static playground. Run `yarn test` with CHROME pointing to a Chromium headless shell for the browser checks.
+Run `yarn build` for the library and static playground. Run `yarn typecheck` to check the engine, demo and tests. Run `yarn test` with CHROME pointing to a Chromium headless shell for the browser checks.
 
 ## Use in a site
 
@@ -29,7 +29,7 @@ export async function mountMascot(host: HTMLElement) {
 }
 ```
 
-The origin is at the feet. Positive x points right and positive y points down. Define parents before children. Each joint uses local pixel offsets and clockwise degrees. The SVG paths in `src/terje.ts` attach to individual joints. Expression changes replace the eyes, brows and mouth independently. Share one engine per stage to reuse geometry. For responsive layout see `demo.js`.
+The origin is at the feet. Positive x points right and positive y points down. Define parents before children. Each joint uses local pixel offsets and clockwise degrees. The SVG paths in `src/terje.ts` attach to individual joints. Expression changes replace the eyes, brows and mouth independently. Share one engine per stage to reuse geometry. For responsive layout see `demo.ts`.
 
 This first milestone covers character animation. Physics, input, audio and a scene editor are future work.
 

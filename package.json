@@ -19,17 +19,19 @@
     "scripts": {
         "prepack": "tsc",
         "dev": "vite",
-        "build": "tsc && vite build --outDir playground-dist",
-        "test": "tsc && node --test tests/*.mjs"
+        "typecheck": "tsc && tsc -p tsconfig.check.json",
+        "build": "yarn typecheck && vite build --outDir playground-dist",
+        "test": "yarn typecheck && node --test tests/*.test.ts"
     },
     "dependencies": {
-        "pixi.js": "^8.10.0",
-        "gsap": "^3.13.0"
+        "gsap": "^3.13.0",
+        "pixi.js": "^8.10.0"
     },
     "devDependencies": {
-        "typescript": "^5.9.0",
-        "vite": "^7.0.0",
+        "@types/node": "22",
+        "playwright-core": "^1.56.0",
         "prettier": "^3.6.0",
-        "playwright-core": "^1.56.0"
+        "typescript": "^5.9.0",
+        "vite": "^7.0.0"
     }
 }
