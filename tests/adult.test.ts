@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { Graphics, GraphicsContext } from 'pixi.js'
+import { Actor, createAdult, idle, walk, wave } from '../dist/index.js'
+import { terje } from '../dist/terje.js'
+
+test('an outfit changes the artwork without changing joints or shared motions', (t) => {
+    const adult = createAdult({
+        skin: '#b67654',
+        shade: '#955034',
+        top: '#399c95',
+        parts: { hair: '' },
+    })
+    assert.deepEqual(
+        adult.bones.map(({ svg, ...joint }) => joint),
+        terje.bones.map(({ svg, ...joint }) => joint),
+    )
+    for (const id of ['head', 'hair', 'torso', 'leftHand', 'rightForearm']) {
+        assert.notEqual(
+            adult.bones.find((b) => b.id === id)?.svg,
+            terje.bones.find((b) => b.id === id)?.svg,
+        )
+    }
+    const context = new GraphicsContext()
+    const actor = new Actor(adult, () => context)
+    t.after(() => {
+        actor.destroy()
+        context.destroy()
+    })
+    for (const clip of [idle, wave, walk]) {
+        actor.play(clip)
+        actor.update(0.25)
+        assert.ok(actor.root.children.length)
+    }
+    adult.faces.sad.mouth = ''
+    assert.ok(terje.faces.sad.mouth)
+})
+
+test('adult expressions replace every face slot and restore the original smile', (t) => {
+    const art = new Map<string, GraphicsContext>()
+    const actor = new Actor(terje, (svg) => {
+        if (!art.has(svg)) art.set(svg, new GraphicsContext())
+        return art.get(svg)!
+    })
+    t.after(() => {
+        actor.destroy()
+        for (const context of art.values()) context.destroy()
+    })
+    const faces = [
+        'sad',
+        'crying',
+        'angry',
+        'laughing',
+        'thoughtful',
+        'neutral',
+        'happy',
+        'surprised',
+        'sleepy',
+        'calm-happy',
+    ]
+    const unique = new Set<string>()
+    for (const name of faces) {
+        actor.express(name)
+        const face = terje.faces[name]
+        unique.add(JSON.stringify(face))
+        for (const id of ['eyes', 'brows', 'mouth']) {
+            const graphic = actor.joint(id).getChildAt<Graphics>(0)
+            assert.equal(graphic.context, art.get(face[id]))
+        }
+    }
+    assert.equal(unique.size, faces.length)
+    assert.throws(() => actor.express('unknown'), /Unknown expression/)
+})

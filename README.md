@@ -29,9 +29,32 @@ export async function mountMascot(host: HTMLElement) {
 }
 ```
 
-The origin is at the feet. Positive x points right and positive y points down. Define parents before children. Each joint uses local pixel offsets and clockwise degrees. The SVG paths in `src/terje.ts` attach to individual joints. Expression changes replace the eyes, brows and mouth independently. Share one engine per stage to reuse geometry. For responsive layout see `demo.ts`.
+The origin is at the feet. Positive x points right and positive y points down. Define parents before children. Each joint uses local pixel offsets and clockwise degrees. The SVG paths in `src/adult.ts` attach to individual joints. Expression changes replace the eyes, brows and mouth independently. Share one engine per stage to reuse geometry. For responsive layout see `demo.ts`.
 
 This first milestone covers character animation. Physics, input, audio and a scene editor are future work.
+
+## Create an adult
+
+```ts
+import { createAdult, wave } from 'tn-game-engine'
+
+const person = engine.add(createAdult({
+    skin: '#b67654',
+    shade: '#955034',
+    hairColor: '#302729',
+    outfit: 'shirt',
+    top: '#399c95',
+    pants: '#233654',
+    shoes: '#412824',
+}))
+person.express('thoughtful')
+person.play(wave, false)
+```
+
+Choose `shirt` or `hoodie`. Set `parts` to replace individual SVG fragments in joint-local coordinates. For example, `parts: { hair: '' }` hides the hair. See `src/terje.ts` for a custom hairstyle. Use trusted artwork only.
+
+All adults start with `calm-happy` and support `neutral`, `happy`, `surprised`, `sleepy`, `sad`, `crying`, `angry`, `laughing` and `thoughtful`. Changing expressions preserves the current motion.
+
 
 
 ## License

@@ -46,7 +46,7 @@ export class Actor {
     }
     express(name: string) {
         const face = this.skin.faces[name]
-        if (!face) throw Error('Unknown expression ' + name)
+        if (!Object.hasOwn(this.skin.faces, name)) throw Error('Unknown expression ' + name)
         for (const [slot, svg] of Object.entries(face)) {
             const graphic = this.slots.get(slot)
             if (!graphic) throw Error('Missing slot ' + slot)
@@ -62,6 +62,7 @@ export class Actor {
             joint.scale.set(1)
         }
     }
+    /** Replace the current clip, starting from the rest pose. */
     play(clip: Clip, loop = true) {
         this.reset()
         // Advance from Pixi's clock only. Leave the host's GSAP ticker alone.
@@ -74,6 +75,7 @@ export class Actor {
         this.overlay.visible = show
         this.update(0)
     }
+    /** Advance by elapsed seconds. Mounted actors are advanced by Engine. */
     update(seconds: number) {
         const t = this.timeline
         if (t) t.totalTime(t.totalTime() + seconds)
@@ -172,3 +174,4 @@ export class Engine {
     }
 }
 export { idle, wave, walk } from './clips.js'
+export { createAdult, type AdultOptions } from './adult.js'
