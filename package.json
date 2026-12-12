@@ -17,9 +17,10 @@
         }
     },
     "scripts": {
+        "prepack": "tsc",
         "dev": "vite",
         "build": "tsc && vite build --outDir playground-dist",
-        "test": "node --test tests/*.mjs"
+        "test": "tsc && node --test tests/*.mjs"
     },
     "dependencies": {
         "pixi.js": "^8.10.0",

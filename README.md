@@ -1,6 +1,38 @@
 # tn-game-engine
 
 A TypeScript engine for 2D browser games and animated website characters.
+![Terje waving in the PixiJS playground](preview.png)
+
+## Try the playground
+
+Use Node 22.12+ and Yarn Classic. Run `yarn install --frozen-lockfile` and `yarn dev`, then open the printed URL. Switch between idle, wave and walk, change expressions, reveal the joints or adjust playback speed. The playground respects reduced motion.
+
+Run `yarn build` for the library and static playground. Run `yarn test` with CHROME pointing to a Chromium headless shell for the browser checks.
+
+## Use in a site
+
+Build with `yarn pack --filename /tmp/tn-game-engine.tgz`. Install the archive in a local consumer with `yarn add file:/tmp/tn-game-engine.tgz`. For shared projects, use a published version once available. Keep site-specific games and characters in the consuming project.
+
+Give the host element a width and height (320 × 380 for this example). Mount in the browser and call the returned cleanup function when the view unmounts.
+
+```ts
+import { Engine, idle } from 'tn-game-engine'
+import { terje } from 'tn-game-engine/terje'
+
+export async function mountMascot(host: HTMLElement) {
+    const engine = await Engine.mount(host)
+    const actor = engine.add(terje)
+    actor.root.position.set(160, 330)
+    actor.play(idle)
+    engine.app.render()
+    return () => engine.destroy()
+}
+```
+
+The origin is at the feet. Positive x points right and positive y points down. Define parents before children. Each joint uses local pixel offsets and clockwise degrees. The SVG paths in `src/terje.ts` attach to individual joints. Expression changes replace the eyes, brows and mouth independently. Share one engine per stage to reuse geometry. For responsive layout see `demo.js`.
+
+This first milestone covers character animation. Physics, input, audio and a scene editor are future work.
+
 
 ## License
 

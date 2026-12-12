@@ -171,3 +171,4 @@ export class Engine {
         this.app.destroy(true, { children: true })
     }
 }
+export { idle, wave, walk } from './clips.js'
