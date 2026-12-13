@@ -4,7 +4,9 @@
         "rootDir": ".",
         "noEmit": true,
         "types": ["node", "vite/client"],
-        "paths": { "/dist/*": ["./dist/*"] }
+        "paths": {
+            "/dist/*": ["./dist/*"]
+        }
     },
-    "include": ["demo.ts", "tests/*.ts"]
+    "include": ["demo.ts", "tests/*.ts", "vite.library.ts"]
 }

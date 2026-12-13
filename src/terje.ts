@@ -1,35 +1,10 @@
 // Terje Nesthus © 2026, artwork licensed CC BY 4.0
 import { createAdult } from './adult.js'
-import { path } from './art.js'
-
-const hair =
-    path(
-        'M-66 9 Q-79 -7 -70 -29 L-78 -25 Q-72 -46 -52 -54 L-62 -55 Q-49 -67 -26 -68 L-36 -73 Q-18 -79 5 -72 L-6 -80 Q19 -81 38 -68 L34 -76 Q54 -68 60 -54 L62 -60 Q78 -47 72 -34 L78 -36 Q75 -24 67 9 L60 -10 Q60 -37 29 -48 Q14 -34 -16 -40 L-6 -46 Q-35 -48 -57 -24 L-52 -29Z',
-        '#704333',
-    ) +
-    path(
-        'M-64 -37 Q-47 -57 -14 -59 L-30 -63 Q-2 -66 22 -56 L14 -66 Q42 -57 58 -38 Q37 -53 18 -51 Q5 -45 -5 -45 L8 -52 Q-30 -57 -64 -37',
-        '#a76642',
-        1,
-        '#a76642',
-    ) +
-    path('M-39 -56 Q-29 -60 -18 -59 M4 -67 L15 -63', 'none', 3, '#c88b5c')
-
-const sideHair =
-    path(
-        'M-65 26 Q-80 10 -73 -16 L-79 -11 Q-78 -32 -61 -47 L-70 -45 Q-56 -62 -31 -65 L-41 -70 Q-21 -76 3 -70 L-7 -78 Q17 -81 39 -66 L36 -73 Q59 -68 66 -48 L70 -52 Q76 -41 65 -30 Q59 -44 39 -46 Q24 -34 2 -39 L12 -45 Q-35 -43 -39 -12 L-40 8 Q-50 -6 -59 6 Q-61 15 -53 27Z',
-        '#704333',
-    ) +
-    path(
-        'M-62 -31 Q-45 -54 -9 -57 L-25 -63 Q7 -66 30 -53 L22 -66 Q46 -60 59 -44 Q42 -55 25 -49 L10 -44 L18 -51 Q-25 -56 -62 -31',
-        '#a76642',
-        1,
-        '#a76642',
-    ) +
-    path('M-31 -54 Q-24 -58 -13 -58 M10 -65 L20 -61', 'none', 3, '#c88b5c')
+import hairSide from './art/terje/hair-side.svg?raw'
+import hair from './art/terje/hair.svg?raw'
 
 export const terje = createAdult({
     outfit: 'hoodie',
     parts: { hair },
-    sideParts: { hair: sideHair },
+    sideParts: { hair: hairSide },
 })

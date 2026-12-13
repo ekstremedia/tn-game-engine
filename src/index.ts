@@ -1,4 +1,5 @@
 import { Application, Container, Graphics, GraphicsContext, RenderLayer } from 'pixi.js'
+import { svgFragment } from './art.js'
 import { gsap } from 'gsap'
 
 export type Bone = {
@@ -205,7 +206,10 @@ export class Engine {
             let context = this.cache.get(svg)
             if (!context) {
                 context = new GraphicsContext()
-                if (svg) context.svg('<svg xmlns="http://www.w3.org/2000/svg">' + svg + '</svg>')
+                if (svg)
+                    context.svg(
+                        '<svg xmlns="http://www.w3.org/2000/svg">' + svgFragment(svg) + '</svg>',
+                    )
                 this.cache.set(svg, context)
             }
             return context

@@ -4,7 +4,8 @@
     "version": "0.1.0",
     "type": "module",
     "files": [
-        "dist"
+        "dist",
+        "src/art"
     ],
     "exports": {
         ".": {
@@ -17,11 +18,12 @@
         }
     },
     "scripts": {
-        "prepack": "tsc",
+        "prepack": "yarn library",
         "dev": "vite",
         "typecheck": "tsc && tsc -p tsconfig.check.json",
-        "build": "yarn typecheck && vite build --outDir playground-dist",
-        "test": "yarn typecheck && node --test tests/*.test.ts"
+        "build": "yarn library && tsc -p tsconfig.check.json && vite build --outDir playground-dist",
+        "test": "yarn library && tsc -p tsconfig.check.json && node --test tests/*.test.ts",
+        "library": "vite build --config vite.library.ts && tsc"
     },
     "dependencies": {
         "gsap": "^3.13.0",

@@ -1,4 +1,6 @@
-export const ink = '#20151f'
-export function path(d: string, fill = 'none', width = 4, stroke = ink) {
-    return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`
+/** The viewBox frames the standalone preview. Preserve joint-local coordinates in Pixi. */
+export function svgFragment(source: string) {
+    const start = source.indexOf('<svg')
+    if (start < 0) return source
+    return source.slice(source.indexOf('>', start) + 1, source.lastIndexOf('</svg>'))
 }
