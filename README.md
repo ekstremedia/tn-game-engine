@@ -5,7 +5,7 @@ A TypeScript engine for 2D browser games and animated website characters.
 
 ## Try the playground
 
-Use Node 22.18+ and Yarn Classic. Run `yarn install --frozen-lockfile` and `yarn dev`, then open the printed URL. Switch between idle, wave and three walking directions, change expressions, reveal the joints or adjust playback speed. The playground respects reduced motion.
+Use Node 22.18+ and Yarn Classic. Run `yarn install --frozen-lockfile` and `yarn dev`, then open the printed URL. Switch between idle, wave, cross-legged sitting and three walking directions, change expressions, reveal the joints or adjust playback speed. The playground respects reduced motion.
 
 Run `yarn build` for the library and static playground. Run `yarn typecheck` to check the engine, demo and tests. Run `yarn test` with CHROME pointing to a Chromium headless shell for the browser checks.
 
@@ -29,7 +29,7 @@ export async function mountMascot(host: HTMLElement) {
 }
 ```
 
-The origin is at the feet. Positive x points right and positive y points down. Define parents before children. Each joint uses local pixel offsets and clockwise degrees. The SVG paths in `src/adult.ts` attach to individual joints. Expression changes replace the eyes, brows and mouth independently. Share one engine per stage to reuse geometry. For responsive layout see `demo.ts`.
+The origin is at the feet. Positive x points right and positive y points down. Define parents before children. Each joint uses local pixel offsets and clockwise degrees. The [SVG gallery](src/art/README.md) shows the editable parts attached to each joint. Expression changes replace the eyes, brows and mouth independently. Share one engine per stage to reuse geometry. For responsive layout see `demo.ts`.
 
 This first milestone covers character animation. Physics, input, audio and a scene editor are future work.
 
@@ -51,9 +51,13 @@ person.express('thoughtful')
 person.play(wave, false)
 ```
 
-Choose `shirt` or `hoodie`. Set `parts` to replace individual SVG fragments in joint-local coordinates. For example, `parts: { hair: '' }` hides the hair. Use `sideParts` for right-facing artwork. The left walk mirrors it automatically. Custom parts without a side variant keep their front artwork. See `src/terje.ts` for a custom hairstyle. Use trusted artwork only.
+Choose `shirt` or `hoodie`. Set `parts` to replace individual SVG files imported as text with `?raw` or use SVG fragments in joint-local coordinates. For example, `parts: { hair: '' }` hides the hair. Use `sideParts` for right-facing artwork. The left walk mirrors it automatically. Custom parts without a side variant keep their front artwork. See `src/terje.ts` for a custom hairstyle. Use trusted artwork only.
 
 All adults start with `calm-happy` and support `neutral`, `happy`, `surprised`, `sleepy`, `sad`, `crying`, `angry`, `laughing` and `thoughtful`. Changing expressions preserves the current motion. Crying adds falling tears that follow the playback speed and pause with the actor.
+
+## Sit down and get up
+
+Import `sitDown` from `tn-game-engine`. Call `actor.transition(sitDown, true)` to sit cross-legged and `actor.transition(sitDown, false)` to stand. Both poses hold until you choose another motion. Toggling midway reverses the transition. Pass `true` as the third argument for an instant change and call `engine.app.render()` if playback is stopped.
 
 ## Walk in a game
 
