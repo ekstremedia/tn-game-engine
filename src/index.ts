@@ -7,11 +7,15 @@ export type Bone = {
     x: number
     y: number
     svg?: string
+    sideSvg?: string
     hidden?: boolean
     mirror?: boolean
     layer?: number
 }
-export type Clip = (joint: (id: string) => Container, timeline: gsap.core.Timeline) => void
+export type Clip = {
+    (joint: (id: string) => Container, timeline: gsap.core.Timeline): void
+    view?: 'side'
+}
 export type Skin = {
     bones: Bone[]
     faces: Record<string, Record<string, string>>
@@ -77,11 +81,16 @@ export class Actor {
             }, this.effect)
         }
     }
-    private reset() {
+    private reset(view?: Clip['view']) {
         this.timeline?.kill()
         for (const bone of this.skin.bones) {
             const { id, x, y } = bone
             const joint = this.joint(id)
+            if (bone.sideSvg !== undefined) {
+                this.slots.get(id)!.context = this.geometry(
+                    view === 'side' ? bone.sideSvg : (bone.svg ?? ''),
+                )
+            }
             joint.position.set(x, y)
             joint.zIndex = bone.layer ?? 0
             joint.angle = 0
@@ -90,7 +99,7 @@ export class Actor {
     }
     /** Replace the current clip, starting from the rest pose. */
     play(clip: Clip, loop = true) {
-        this.reset()
+        this.reset(clip.view)
         // Advance from Pixi's clock only. Leave the host's GSAP ticker alone.
         this.timeline = gsap.timeline({ paused: true, repeat: loop ? -1 : 0 })
         clip(this.joint, this.timeline)

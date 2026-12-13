@@ -12,8 +12,8 @@ test('an outfit changes the artwork without changing joints or shared motions', 
         parts: { hair: '' },
     })
     assert.deepEqual(
-        adult.bones.map(({ svg, ...joint }) => joint),
-        terje.bones.map(({ svg, ...joint }) => joint),
+        adult.bones.map(({ svg, sideSvg, ...joint }) => joint),
+        terje.bones.map(({ svg, sideSvg, ...joint }) => joint),
     )
     for (const id of ['head', 'hair', 'torso', 'leftHand', 'rightForearm']) {
         assert.notEqual(
@@ -103,4 +103,34 @@ test('tears fall, repeat across clip changes and stop when the face changes', (t
     actor.express('sad')
     actor.update(1)
     assert.ok(!left.visible && !right.visible)
+})
+
+test('turning swaps the silhouette without stretching the face or changing expression', (t) => {
+    const art = new Map<string, GraphicsContext>()
+    const actor = new Actor(terje, (svg) => {
+        if (!art.has(svg)) art.set(svg, new GraphicsContext())
+        return art.get(svg)!
+    })
+    t.after(() => {
+        actor.destroy()
+        for (const context of art.values()) context.destroy()
+    })
+    const context = (id: string) => actor.joint(id).getChildAt<Graphics>(0).context
+    actor.express('neutral')
+    const front = context('hair')
+    const eyes = context('eyes')
+    actor.play(walkRight)
+    const side = context('hair')
+    assert.notEqual(side, front)
+    for (const clip of [walkRight, walkLeft, walk, idle]) {
+        actor.play(clip)
+        actor.update(0.25)
+        assert.equal(context('hair'), clip.view === 'side' ? side : front)
+        assert.equal(context('eyes'), eyes)
+        for (const id of ['eyes', 'mouth', 'brows']) {
+            const { a, b, c, d } = actor.joint(id).getGlobalTransform()
+            assert.ok(Math.abs(Math.hypot(a, b) - 1) < 1e-6)
+            assert.ok(Math.abs(Math.hypot(c, d) - 1) < 1e-6)
+        }
+    }
 })

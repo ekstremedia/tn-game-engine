@@ -17,7 +17,7 @@ function placeLeg(thigh: Container, shin: Container, foot: Container, x: number,
 }
 
 function sideWalk(direction: 1 | -1): Clip {
-    return (joint, timeline) => {
+    const clip: Clip = (joint, timeline) => {
         const pelvis = joint('pelvis')
         const restY = pelvis.y
         pelvis.scale.x = direction
@@ -27,8 +27,7 @@ function sideWalk(direction: 1 | -1): Clip {
         joint('rightArm').zIndex = -1
         joint('leftThigh').zIndex = 1
         // Turn the face in three-quarter view, including the tear anchors.
-        joint('face').x = 24
-        joint('face').scale.x = 0.65
+        joint('face').x = 15
         const legs = (['left', 'right'] as const).map((side, i) => {
             const thigh = joint(side + 'Thigh')
             const arm = joint(side + 'Arm')
@@ -69,6 +68,8 @@ function sideWalk(direction: 1 | -1): Clip {
         pose()
         timeline.to(clock, { phase: 1, duration: 1, ease: 'none', onUpdate: pose })
     }
+    clip.view = 'side'
+    return clip
 }
 export const walkRight = sideWalk(1)
 export const walkLeft = sideWalk(-1)

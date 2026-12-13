@@ -51,7 +51,7 @@ person.express('thoughtful')
 person.play(wave, false)
 ```
 
-Choose `shirt` or `hoodie`. Set `parts` to replace individual SVG fragments in joint-local coordinates. For example, `parts: { hair: '' }` hides the hair. See `src/terje.ts` for a custom hairstyle. Use trusted artwork only.
+Choose `shirt` or `hoodie`. Set `parts` to replace individual SVG fragments in joint-local coordinates. For example, `parts: { hair: '' }` hides the hair. Use `sideParts` for right-facing artwork. The left walk mirrors it automatically. Custom parts without a side variant keep their front artwork. See `src/terje.ts` for a custom hairstyle. Use trusted artwork only.
 
 All adults start with `calm-happy` and support `neutral`, `happy`, `surprised`, `sleepy`, `sad`, `crying`, `angry`, `laughing` and `thoughtful`. Changing expressions preserves the current motion. Crying adds falling tears that follow the playback speed and pause with the actor.
 

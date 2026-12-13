@@ -14,6 +14,7 @@ export interface AdultOptions {
     shoes?: string
     /** Trusted SVG fragments in joint-local coordinates. Use an empty string to hide a part. */
     parts?: Partial<Record<Part, string>>
+    sideParts?: Partial<Record<Part, string>>
 }
 
 /** Create a fresh adult rig with the shared face slots and humanoid clip names. */
@@ -26,6 +27,7 @@ export function createAdult({
     pants = '#312d40',
     shoes = '#423b4c',
     parts = {},
+    sideParts = {},
 }: AdultOptions = {}): Skin {
     const hair = path('M-66 4 Q-83 -73 0 -73 Q83 -73 66 4 L56 -30 Q0 -62 -56 -30Z', hairColor)
     const head =
@@ -35,6 +37,14 @@ export function createAdult({
         ) +
         path('M-59 33 Q0 68 59 33 C40 65 -40 65 -59 33', shade, 1, shade) +
         path('M-51 21q4 2 9 0 M42 21q4 2 9 0', 'none', 7, shade)
+    const sideHead =
+        path('M-69 1 C-74 -84 67 -85 69 -6 C81 82 -66 86 -69 1Z', skin) +
+        path('M-52 32 Q6 70 61 28 C44 65 -28 69 -52 32', shade, 1, shade) +
+        path('M-36 21q4 2 9 0 M53 21q4 2 8 0', 'none', 7, shade)
+    const sideHair = path(
+        'M-68 23 C-106 -86 50 -108 66 -32 Q37 -54 -18 -35 Q-42 -26 -40 7 Q-60 -7 -54 23Z',
+        hairColor,
+    )
     const torso =
         outfit === 'shirt'
             ? path('M-40 -36 Q-38 -53 0 -51 Q38 -53 40 -36 L46 7 Q0 19 -46 7Z', top)
@@ -56,8 +66,8 @@ export function createAdult({
             svg: path('M-14 -22 V5 L0 16 L14 5 V-22Z', shade, 3),
             layer: 5,
         },
-        { id: 'head', parent: 'neck', x: 0, y: -59, svg: head },
-        { id: 'hair', parent: 'head', x: 0, y: 0, svg: hair },
+        { id: 'head', parent: 'neck', x: 0, y: -59, svg: head, sideSvg: sideHead },
+        { id: 'hair', parent: 'head', x: 0, y: 0, svg: hair, sideSvg: sideHair },
         { id: 'face', parent: 'head', x: 0, y: 0 },
         ...['eyes', 'brows', 'mouth'].map((id) => ({ id, parent: 'face', x: 0, y: 0 })),
         { id: 'leftTear', parent: 'face', x: -35, y: 10, svg: tear, hidden: true },
@@ -124,7 +134,12 @@ export function createAdult({
     }
 
     for (const bone of bones) {
-        if (Object.hasOwn(parts, bone.id)) bone.svg = parts[bone.id as Part]
+        const id = bone.id as Part
+        if (parts[id] !== undefined) {
+            bone.svg = parts[id]
+            bone.sideSvg = undefined
+        }
+        if (sideParts[id] !== undefined) bone.sideSvg = sideParts[id]
     }
     return {
         bones,
