@@ -39,7 +39,7 @@ Call `setSeated(true)` to sit cross-legged and `setSeated(false)` to get up. Rev
 1. Browse the [SVG gallery](src/art/README.md). Copy [src/terje.ts](src/terje.ts) as a starting point. Use `createAdult` with palette options and override just the parts you need.
 2. Import trusted SVG files as text with Vite's `?raw`. Supply front artwork in `parts` and right-facing artwork in `sideParts`. The left stride mirrors it. An empty string hides a part.
 3. Draw in joint-local pixels. The SVG viewBox frames the preview. The engine uses the original path coordinates with the pivot at (0, 0). Keep fills and strokes on the paths. Avoid external resources, embedded scripts and editor transforms.
-4. Check both views, the whole walk cycle, the seated pose, open and closed eyes, and the skeleton overlay. Keep the face proportions consistent. Verify that the near leg stays in front and the knees stay closed.
+4. Check both views, the whole walk cycle, the seated pose, open and closed eyes, and the skeleton overlay. Keep the face proportions consistent. Inspect ear and hair joins at high zoom for stray points or overlapping strokes. Verify that the near leg stays in front and the knees stay closed.
 5. Keep shared expressions in `src/expressions.ts` and joint placement in `src/adult.ts`. Update the gallery for new art and record the artist and license.
 
 ## Change the runtime
