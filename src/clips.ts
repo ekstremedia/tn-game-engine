@@ -75,7 +75,7 @@ export const walk: Clip = (joint, timeline) => {
     timeline.to(cycle, { phase: Math.PI * 2, duration: 1, ease: 'none', onUpdate: pose })
 }
 
-/** Lower into a floor seat. Reverse the same pose sequence to stand up. */
+/** Lower into a cross-legged seat. Reverse the same pose sequence to stand up. */
 export const sitDown: Clip = (joint, timeline) => {
     stand(joint)
     const pelvis = joint('pelvis')
@@ -90,23 +90,34 @@ export const sitDown: Clip = (joint, timeline) => {
         arm: joint(side + 'Arm'),
         forearm: joint(side + 'Forearm'),
     }))
+    // Keep the same shin in front as the ankles cross.
+    legs[1].thigh.zIndex = 1
     const { shin, foot } = legs[0]
     const ankleY = pelvis.y + (shin.y + foot.y) * Math.cos(legs[0].thigh.rotation)
     const restY = torso.y
     function pose() {
         const p = state.amount
         const lean = Math.sin(Math.PI * p)
+        const fold = p ** 3
         for (const { sign, thigh, shin, foot, arm, forearm } of legs) {
-            thigh.angle = -sign * (5 + 131 * p)
-            shin.angle = sign * 100 * p
+            thigh.x = sign * (20 + 2 * p)
+            thigh.angle = -sign * (5 + 83 * p)
+            shin.angle = sign * 159 * p
+            // The shins turn across the lap and the shoes tuck under the opposite knees.
+            shin.scale.y = 1 + 1.25 * fold
+            foot.scale.set(Math.max(0, 1 - fold / 0.55))
             foot.rotation = -thigh.rotation - shin.rotation
-            arm.angle = -sign * (20 + 9 * lean - 6 * p)
-            forearm.angle = sign * 84 * p
+            arm.angle = -sign * (20 + 9 * lean + 12 * p)
+            forearm.angle = sign * 67 * p
         }
-        // Follow the vertical reach of the legs so both soles stay grounded.
+        // Transfer ground contact from the soles to the folded legs.
         const hip = legs[0].thigh.rotation
-        pelvis.y = ankleY - shin.y * Math.cos(hip) - foot.y * Math.cos(hip + shin.rotation)
-        torso.y = restY + 4 * lean
+        pelvis.y =
+            ankleY +
+            6 * fold -
+            shin.y * Math.cos(hip) -
+            foot.y * shin.scale.y * Math.cos(hip + shin.rotation)
+        torso.y = restY + 4 * lean - 7 * p
         head.angle = 3 * p
     }
     timeline.to(state, { amount: 1, duration: 0.85, ease: 'sine.inOut', onUpdate: pose })

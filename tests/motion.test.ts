@@ -116,13 +116,13 @@ test('side views draw the far arm behind both legs and keep the same shoe in fro
     assert.equal(actor.joint('rightFoot').scale.y, 1)
 })
 
-test('sitting holds, reverses mid-motion and leaves both soles on the floor', (t) => {
+test('cross-legged sitting holds, reverses mid-motion and restores the standing pose', (t) => {
     const actor = character(t)
     actor.play(idle)
     const hip = actor.joint('pelvis')
     const standing = hip.y
-    const ankle = (side: string) => actor.joint(side + 'Foot').getGlobalTransform().ty
-    const floor = ankle('left')
+    const x = (id: string) => actor.joint(id).getGlobalTransform().tx
+    const standingFoot = x('leftFoot')
     actor.transition(sitDown, true)
     actor.update(0.3)
     const halfway = hip.y
@@ -132,15 +132,16 @@ test('sitting holds, reverses mid-motion and leaves both soles on the floor', (t
     actor.update(0.4)
     assert.ok(Math.abs(hip.y - standing) < 0.001)
     actor.transition(sitDown, true)
-    for (let i = 0; i < 60; i++) {
-        actor.update(1 / 60)
-        for (const side of ['left', 'right']) assert.ok(Math.abs(ankle(side) - floor) < 0.01)
-    }
+    actor.update(1)
     const seated = hip.y
-    assert.ok(seated > standing + 55)
+    assert.ok(seated > standing + 40)
+    assert.ok(x('leftShin') < x('rightShin'))
+    assert.ok(x('leftFoot') > 0 && x('rightFoot') < 0)
     actor.update(3)
     assert.equal(hip.y, seated)
     actor.transition(sitDown, false)
     actor.update(1)
     assert.ok(Math.abs(hip.y - standing) < 0.001)
+    assert.ok(Math.abs(x('leftFoot') - standingFoot) < 0.001)
+    assert.equal(actor.joint('rightFoot').scale.x, 1)
 })
