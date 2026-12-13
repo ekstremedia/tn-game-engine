@@ -32,6 +32,11 @@ test('Terje playground and standalone package', async (t) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.reload()
     await page.getByText('Reduced motion').waitFor()
+    const standing = await canvas.screenshot()
+    await page.getByRole('button', { name: 'Sit down' }).click()
+    assert.notDeepEqual(await canvas.screenshot(), standing)
+    await page.getByRole('button', { name: 'Get up' }).click()
+    await page.getByRole('button', { name: 'Sit down' }).waitFor()
     assert.equal(
         await page.evaluate(async () => {
             const { Engine, wave } = await import('/dist/index.js')

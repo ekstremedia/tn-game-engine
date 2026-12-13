@@ -32,6 +32,8 @@ export class Actor {
     private slots = new Map<string, Graphics>()
     private overlay = new Graphics()
     private timeline?: gsap.core.Timeline
+    private transitionClip?: Clip
+    private backwards = false
     private effect?: gsap.core.Timeline
     private effectSlots = new Set<Graphics>()
     private debug = false
@@ -108,11 +110,25 @@ export class Actor {
     }
     /** Replace the current clip, starting from the rest pose. */
     play(clip: Clip, loop = true) {
+        this.transitionClip = undefined
+        this.backwards = false
         this.reset(clip.view)
         // Advance from Pixi's clock only. Leave the host's GSAP ticker alone.
         this.timeline = gsap.timeline({ paused: true, repeat: loop ? -1 : 0 })
         clip(this.joint, this.timeline)
         this.update(0)
+    }
+    /** Hold either end of a one-shot clip. Changing direction mid-clip keeps the current pose. */
+    transition(clip: Clip, active: boolean, instant = false) {
+        if (this.transitionClip !== clip) {
+            this.play(clip, false)
+            this.transitionClip = clip
+        }
+        this.backwards = !active
+        if (instant) {
+            this.timeline?.progress(active ? 1 : 0)
+            this.update(0)
+        }
     }
     showSkeleton(show: boolean) {
         this.debug = show
@@ -122,7 +138,7 @@ export class Actor {
     /** Advance by elapsed seconds. Mounted actors are advanced by Engine. */
     update(seconds: number) {
         const t = this.timeline
-        if (t) t.totalTime(t.totalTime() + seconds)
+        if (t) t.totalTime(Math.max(0, t.totalTime() + (this.backwards ? -seconds : seconds)))
         if (this.effect) this.effect.totalTime(this.effect.totalTime() + seconds)
         if (!this.debug) return
         const g = this.overlay.clear()
@@ -220,6 +236,6 @@ export class Engine {
         this.app.destroy(true, { children: true })
     }
 }
-export { idle, wave, walk } from './clips.js'
+export { idle, wave, walk, sitDown } from './clips.js'
 export { createAdult, type AdultOptions } from './adult.js'
 export { walkLeft, walkRight, strideSpeed } from './sideWalk.js'

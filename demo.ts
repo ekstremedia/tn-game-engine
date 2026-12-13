@@ -1,4 +1,4 @@
-import { Engine, idle, wave, walk, walkLeft, walkRight } from './src/index.js'
+import { Engine, idle, sitDown, wave, walk, walkLeft, walkRight } from './src/index.js'
 import { terje } from './src/terje.js'
 function find<T extends HTMLElement = HTMLElement>(selector: string) {
     const element = document.querySelector<T>(selector)
@@ -21,23 +21,34 @@ function layout() {
 app.renderer.on('resize', layout)
 actor.play(idle)
 layout()
-for (const [name, clip] of Object.entries({
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const nav = find('nav')
+const motions = {
     Idle: idle,
     Wave: wave,
     'Walk down': walk,
+    'Sit down': sitDown,
     'Walk left': walkLeft,
     'Walk right': walkRight,
-})) {
+}
+let seated = false
+const buttons = Object.entries(motions).map(([name, clip]) => {
     const button = document.createElement('button')
     button.textContent = name
     button.ariaPressed = String(clip === idle)
     button.onclick = () => {
-        for (const b of find('nav').children) b.ariaPressed = String(b === button)
-        actor.play(clip)
+        seated = clip === sitDown && !seated
+        for (const item of buttons) {
+            if (item.clip === sitDown) item.button.textContent = seated ? 'Get up' : 'Sit down'
+            item.button.ariaPressed = String(item.clip === clip && (clip !== sitDown || seated))
+        }
+        if (clip === sitDown) actor.transition(sitDown, seated, reducedMotion.matches)
+        else actor.play(clip)
         app.render()
     }
-    find('nav').append(button)
-}
+    nav.append(button)
+    return { button, clip }
+})
 for (const face of Object.keys(terje.faces))
     expression.add(new Option(face.replace('-', ' '), face))
 expression.value = terje.initial
@@ -62,7 +73,7 @@ pause.onclick = () => {
         pause.textContent = 'Pause'
     }
 }
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (reducedMotion.matches) {
     pause.disabled = true
     pause.textContent = 'Reduced motion'
 }

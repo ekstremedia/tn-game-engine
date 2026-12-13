@@ -74,3 +74,40 @@ export const walk: Clip = (joint, timeline) => {
     pose()
     timeline.to(cycle, { phase: Math.PI * 2, duration: 1, ease: 'none', onUpdate: pose })
 }
+
+/** Lower into a floor seat. Reverse the same pose sequence to stand up. */
+export const sitDown: Clip = (joint, timeline) => {
+    stand(joint)
+    const pelvis = joint('pelvis')
+    const torso = joint('torso')
+    const head = joint('head')
+    const state = { amount: 0 }
+    const legs = (['left', 'right'] as const).map((side) => ({
+        sign: side === 'left' ? -1 : 1,
+        thigh: joint(side + 'Thigh'),
+        shin: joint(side + 'Shin'),
+        foot: joint(side + 'Foot'),
+        arm: joint(side + 'Arm'),
+        forearm: joint(side + 'Forearm'),
+    }))
+    const { shin, foot } = legs[0]
+    const ankleY = pelvis.y + (shin.y + foot.y) * Math.cos(legs[0].thigh.rotation)
+    const restY = torso.y
+    function pose() {
+        const p = state.amount
+        const lean = Math.sin(Math.PI * p)
+        for (const { sign, thigh, shin, foot, arm, forearm } of legs) {
+            thigh.angle = -sign * (5 + 131 * p)
+            shin.angle = sign * 100 * p
+            foot.rotation = -thigh.rotation - shin.rotation
+            arm.angle = -sign * (20 + 9 * lean - 6 * p)
+            forearm.angle = sign * 84 * p
+        }
+        // Follow the vertical reach of the legs so both soles stay grounded.
+        const hip = legs[0].thigh.rotation
+        pelvis.y = ankleY - shin.y * Math.cos(hip) - foot.y * Math.cos(hip + shin.rotation)
+        torso.y = restY + 4 * lean
+        head.angle = 3 * p
+    }
+    timeline.to(state, { amount: 1, duration: 0.85, ease: 'sine.inOut', onUpdate: pose })
+}

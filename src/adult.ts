@@ -56,7 +56,13 @@ export function createAdult({
               path('M-14 -35 L-13 -17 M14 -35 L13 -17', 'none', 4, '#e3d9cf') +
               path('M-20 -56 L0 -39 L20 -56', shade, 3)
     const bones: Bone[] = [
-        { id: 'pelvis', x: 0, y: -86 },
+        {
+            id: 'pelvis',
+            x: 0,
+            y: -86,
+            sideSvg: '',
+            svg: path('M-36 -9 H36 V9 Q36 18 24 18 H-24 Q-36 18 -36 9Z', pants),
+        },
         { id: 'torso', parent: 'pelvis', x: 0, y: 0, svg: torso, layer: 2 },
         {
             id: 'neck',

@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { GraphicsContext } from 'pixi.js'
-import { Actor, idle, walk, wave, walkRight, walkLeft, strideSpeed } from '../dist/index.js'
+import {
+    Actor,
+    idle,
+    sitDown,
+    walk,
+    wave,
+    walkRight,
+    walkLeft,
+    strideSpeed,
+} from '../dist/index.js'
 import { terje } from '../dist/terje.js'
 
 function character(t: test.TestContext) {
@@ -105,4 +114,33 @@ test('side views draw the far arm behind both legs and keep the same shoe in fro
         assert.equal(joint.tint, 0xffffff)
     }
     assert.equal(actor.joint('rightFoot').scale.y, 1)
+})
+
+test('sitting holds, reverses mid-motion and leaves both soles on the floor', (t) => {
+    const actor = character(t)
+    actor.play(idle)
+    const hip = actor.joint('pelvis')
+    const standing = hip.y
+    const ankle = (side: string) => actor.joint(side + 'Foot').getGlobalTransform().ty
+    const floor = ankle('left')
+    actor.transition(sitDown, true)
+    actor.update(0.3)
+    const halfway = hip.y
+    assert.ok(halfway > standing)
+    actor.transition(sitDown, false)
+    assert.equal(hip.y, halfway)
+    actor.update(0.4)
+    assert.ok(Math.abs(hip.y - standing) < 0.001)
+    actor.transition(sitDown, true)
+    for (let i = 0; i < 60; i++) {
+        actor.update(1 / 60)
+        for (const side of ['left', 'right']) assert.ok(Math.abs(ankle(side) - floor) < 0.01)
+    }
+    const seated = hip.y
+    assert.ok(seated > standing + 55)
+    actor.update(3)
+    assert.equal(hip.y, seated)
+    actor.transition(sitDown, false)
+    actor.update(1)
+    assert.ok(Math.abs(hip.y - standing) < 0.001)
 })
