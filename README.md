@@ -9,6 +9,25 @@ Use Node 22.18+ and Yarn Classic. Run `yarn install --frozen-lockfile` and `yarn
 
 Run `yarn build` for the library and static playground. Run `yarn typecheck` to check the engine, demo and tests. Run `yarn test` with CHROME pointing to a Chromium headless shell for the browser checks.
 
+## Test a character in both scenes
+
+| [Photo scene](demo/scene.ts) | [High five](demo/highFive.ts) |
+| --- | --- |
+| ![Terje holding the camera](demo/photo.png) | ![Terje and Nova exchanging a high five](demo/high-five.png) |
+| Choose a photographer. Watch the pickup, shutter flash and smile. | Choose each character separately. Matching pairs work too. |
+
+Drag the timeline to pause on a pose. Change any role to compare characters at the same time. Replay starts from the beginning. With reduced motion enabled, scrub manually. The camera is an illustrated prop.
+
+To add a character, save a file such as `demo/characters/Fjord.ts`. The filename automatically appears in every selector.
+
+```ts
+import { createAdult } from '../../src/adult.js'
+
+export default createAdult({ outfit: 'hoodie', top: '#305463', hairColor: '#7b4532' })
+```
+
+See [Nova's character definition](demo/characters/Nova.ts), [scene art](demo/art/README.md) and the [shared contributor guide](AGENTS.md). Codex, Claude Code and Gemini share the same instructions.
+
 ## Use in a site
 
 Build with `yarn pack --filename /tmp/tn-game-engine.tgz`. Install the archive in a local consumer with `yarn add file:/tmp/tn-game-engine.tgz`. For shared projects, use a published version once available. Keep site-specific games and characters in the consuming project.
@@ -67,6 +86,6 @@ All clips walk in place. Move the actor in your game loop. For a rightward step,
 
 ## License
 
-Engine and example code © 2026 Terje Nesthus, MIT. Terje demo artwork and shared adult SVG artwork © 2026 Terje Nesthus, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Terje Nesthus, link to [the source](https://github.com/ekstremedia/tn-game-engine) and license, and indicate changes.
+Engine and example code © 2026 Terje Nesthus, MIT. Demo artwork and shared adult SVG artwork © 2026 Terje Nesthus, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Terje Nesthus, link to [the source](https://github.com/ekstremedia/tn-game-engine) and license, and indicate changes.
 
 Dependencies retain their own terms, including [PixiJS](https://github.com/pixijs/pixijs/blob/dev/LICENSE) and the [GSAP Standard License](https://gsap.com/community/standard-license/).
