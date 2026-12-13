@@ -1,19 +1,20 @@
-import { photoScene, duration, scenePhase } from './demo/scene.js'
 import { Engine, idle, sitDown, wave, walk, walkLeft, walkRight } from './src/index.js'
-import { terje } from './src/terje.js'
+import { picker, sceneTabs, type Scene } from './demo/cast.js'
 function find<T extends HTMLElement = HTMLElement>(selector: string) {
     const element = document.querySelector<T>(selector)
     if (!element) throw Error('Missing playground control ' + selector)
     return element
 }
-const expression = find<HTMLSelectElement>('select')
+const character = find<HTMLSelectElement>('#character')
+const selected = picker(character)
+const expression = find<HTMLSelectElement>('#expression')
 const skeleton = find<HTMLInputElement>('[type=checkbox]')
 const speed = find<HTMLInputElement>('#character-controls [type=range]')
 const pause = find<HTMLButtonElement>('#pause')
 const engine = await Engine.mount(find('#stage'))
-const actor = engine.add(terje)
+let actor = engine.add(selected())
 const { app } = engine
-let scene: ReturnType<typeof photoScene> | undefined
+let scene: Scene | undefined
 function layout() {
     scene?.resize()
     const { width, height } = app.screen
@@ -52,9 +53,22 @@ const buttons = Object.entries(motions).map(([name, clip]) => {
     nav.append(button)
     return { button, clip }
 })
-for (const face of Object.keys(terje.faces))
-    expression.add(new Option(face.replace('-', ' '), face))
-expression.value = terje.initial
+function loadExpressions() {
+    const skin = selected()
+    expression.replaceChildren()
+    for (const face of Object.keys(skin.faces))
+        expression.add(new Option(face.replace('-', ' '), face))
+    expression.value = skin.initial
+}
+loadExpressions()
+character.onchange = () => {
+    engine.remove(actor)
+    actor = engine.add(selected())
+    loadExpressions()
+    actor.showSkeleton(skeleton.checked)
+    buttons[0].button.click()
+    layout()
+}
 expression.onchange = () => {
     actor.express(expression.value)
     app.render()
@@ -90,23 +104,31 @@ import.meta.hot?.dispose(() => {
     engine.destroy()
 })
 
-const tabs = [find('button#character-tab'), find('button#scene-tab')]
+const createScenes = sceneTabs(find('.tabs'), find('.cast'), () => {
+    mountScene()
+    showFrame(elapsed)
+    app.render()
+})
+const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role=tab]'))
+let activeTab = 0
 const play = find<HTMLButtonElement>('#play-scene')
 const replay = find<HTMLButtonElement>('#replay')
 const scrub = find<HTMLInputElement>('#scrub')
 const time = find<HTMLOutputElement>('#time')
 const phase = find('#phase')
-scrub.max = String(duration)
+
 let elapsed = 0
 let playing = false
 let characterPaused = false
 
 function showFrame(seconds: number) {
-    elapsed = Math.min(Math.round(seconds * 10000) / 10000, duration)
-    scene?.seek(elapsed)
+    if (!scene) return
+    const { duration } = scene
+    elapsed = Math.min(seconds, duration)
+    scene.seek(elapsed)
     scrub.value = String(elapsed)
     time.value = elapsed.toFixed(2) + ' / ' + duration.toFixed(2) + ' s'
-    const description = scenePhase(elapsed)
+    const description = scene.phase(elapsed)
     if (phase.textContent !== description) phase.textContent = description
     if (elapsed === duration) setPlaying(false)
 }
@@ -123,9 +145,19 @@ function startScene() {
     setPlaying(true)
     app.render()
 }
+function mountScene() {
+    scene?.destroy()
+    const current = createScenes[activeTab - 1](engine)
+    find('#scene-title').textContent = current.title
+    scene = current.scene
+    scrub.max = String(scene.duration)
+    scene.resize()
+}
 function switchTab(index: number) {
-    const active = index === 1
-    if (active === Boolean(scene)) return
+    if (activeTab === index) return
+    if (activeTab === 0) characterPaused = engine.paused
+    activeTab = index
+    const active = index !== 0
     tabs.forEach((tab, i) => {
         tab.ariaSelected = String(i === index)
         tab.tabIndex = i === index ? 0 : -1
@@ -136,8 +168,8 @@ function switchTab(index: number) {
     actor.root.visible = !active
     actor.autoUpdate = !active
     if (active) {
-        characterPaused = engine.paused
-        scene = photoScene(engine)
+        find('#scene-controls').setAttribute('aria-labelledby', tabs[index].id)
+        mountScene()
     } else {
         scene?.destroy()
         scene = undefined
@@ -154,8 +186,9 @@ tabs.forEach((tab, i) => {
     tab.onkeydown = (event) => {
         if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
         event.preventDefault()
-        tabs[1 - i].focus()
-        switchTab(1 - i)
+        const next = (i + (event.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length
+        tabs[next].focus()
+        switchTab(next)
     }
 })
 scrub.oninput = () => {
@@ -164,7 +197,7 @@ scrub.oninput = () => {
     app.render()
 }
 play.onclick = () => {
-    if (elapsed === duration) startScene()
+    if (elapsed === scene?.duration) startScene()
     else setPlaying(!playing)
 }
 replay.onclick = startScene

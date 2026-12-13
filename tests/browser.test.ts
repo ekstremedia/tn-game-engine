@@ -15,7 +15,7 @@ test('Terje playground and standalone package', async (t) => {
     page.setDefaultTimeout(6000)
     await page.goto(server.resolvedUrls!.local[0])
     await page.getByText('Wave', { exact: true }).click()
-    await page.locator('select').selectOption('happy')
+    await page.locator('#expression').selectOption('happy')
     await page.locator('input[type=checkbox]').check()
     await t.test('pause records user intent even when the stage is offscreen', async () => {
         await page.locator('#stage').evaluate(
@@ -46,21 +46,21 @@ test('Terje playground and standalone package', async (t) => {
     })
     const canvas = page.locator('canvas')
     assert.deepEqual(await canvas.screenshot(), await canvas.screenshot())
+    const scrub = page.getByRole('slider', { name: 'Scene timeline' })
+    const seek = async (seconds: number) =>
+        scrub.evaluate((input: HTMLInputElement, t) => {
+            input.valueAsNumber = t
+            input.dispatchEvent(new Event('input'))
+        }, seconds)
     await t.test(
         'scene plays, scrubs through the shutter and restores the paused character',
         async () => {
-            const tab = page.getByRole('tab', { name: 'Scene' })
+            const tab = page.getByRole('tab', { name: 'Photo scene' })
             await tab.click()
             await page.waitForFunction(
                 () => document.querySelector<HTMLInputElement>('#scrub')!.valueAsNumber > 0.05,
             )
             await page.getByRole('button', { name: 'Pause' }).click()
-            const scrub = page.getByRole('slider', { name: 'Scene timeline' })
-            const seek = async (seconds: number) =>
-                scrub.evaluate((input: HTMLInputElement, t) => {
-                    input.valueAsNumber = t
-                    input.dispatchEvent(new Event('input'))
-                }, seconds)
             await seek(4.75)
             await page.getByText('Pick up the camera').waitFor()
             const pickup = await canvas.screenshot()
@@ -71,19 +71,47 @@ test('Terje playground and standalone package', async (t) => {
             await page.getByText('Smile').waitFor()
             await seek(4.75)
             assert.deepEqual(await canvas.screenshot(), pickup)
+            await page.getByLabel('Photographer').selectOption('Nova')
+            assert.equal(await scrub.inputValue(), '4.75')
+            assert.notDeepEqual(await canvas.screenshot(), pickup)
             await page.getByRole('button', { name: 'Replay' }).click()
             await page.getByText('Walk to the table').waitFor()
             await tab.press('ArrowLeft')
             await page.getByRole('button', { name: 'Resume' }).waitFor()
-            assert.equal(await page.locator('select').inputValue(), 'happy')
+            assert.equal(await page.locator('#expression').inputValue(), 'happy')
+            assert.equal(await canvas.count(), 1)
+        },
+    )
+    await t.test(
+        'each role can change at the high five, including matching characters',
+        async () => {
+            await page.getByRole('tab', { name: 'High five' }).click()
+            await seek(3.46)
+            const left = page.getByLabel('Left character')
+            const right = page.getByLabel('Right character')
+            const poses = new Set<string>()
+            for (const first of ['Terje', 'Nova']) {
+                for (const second of ['Nova', 'Terje']) {
+                    await left.selectOption(first)
+                    await right.selectOption(second)
+                    assert.equal(await scrub.inputValue(), '3.46')
+                    assert.equal(await page.locator('#play-scene').textContent(), 'Play')
+                    poses.add((await canvas.screenshot()).toString('base64'))
+                }
+            }
+            assert.equal(poses.size, 4)
+            await page.getByRole('tab', { name: 'Photo scene' }).click()
+            assert.equal(await page.getByLabel('Photographer').inputValue(), 'Nova')
+            await page.getByRole('tab', { name: 'Character', exact: true }).click()
+            await page.locator('#character').selectOption('Nova')
             assert.equal(await canvas.count(), 1)
         },
     )
     await page.getByText('Resume', { exact: true }).click()
-    await page.locator('select').selectOption('crying')
+    await page.locator('#expression').selectOption('crying')
     for (const direction of ['left', 'right', 'down']) {
         await page.getByRole('button', { name: 'Walk ' + direction }).click()
-        assert.equal(await page.locator('select').inputValue(), 'crying')
+        assert.equal(await page.locator('#expression').inputValue(), 'crying')
     }
     await page.setViewportSize({ width: 375, height: 760 })
     await page.waitForFunction(() => document.querySelector('canvas')!.clientWidth < 375)
@@ -92,7 +120,7 @@ test('Terje playground and standalone package', async (t) => {
     await page.reload()
     await page.getByText('Reduced motion').waitFor()
     await t.test('small screens allow manual scene previews with reduced motion', async () => {
-        await page.getByRole('tab', { name: 'Scene' }).click()
+        await page.getByRole('tab', { name: 'Photo scene' }).click()
         assert.ok(await page.locator('#play-scene').isDisabled())
         assert.equal(await page.locator('#scrub').inputValue(), '0')
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

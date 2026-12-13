@@ -1,45 +1,23 @@
 import { Container, Graphics, RenderLayer } from 'pixi.js'
 import { gsap } from 'gsap'
-import { idle, strideSpeed, walkRight, type Actor, type Engine } from '../src/index.js'
-import { svgFragment } from '../src/art.js'
-import { terje } from '../src/terje.js'
+import { idle, strideSpeed, walkRight, type Skin, type Engine } from '../src/index.js'
+import { artwork, reach, fit } from './stage.js'
 import studio from './art/studio.svg?raw'
 import table from './art/table.svg?raw'
 import camera from './art/camera.svg?raw'
 
 const arrival = 4
 const shutter = 6.6
-export const duration = 8.4
+const duration = 8.4
 
-export function scenePhase(time: number) {
+function scenePhase(time: number) {
     if (time < arrival) return 'Walk to the table'
     if (time < 5.85) return 'Pick up the camera'
     if (time < 7.14) return 'Take a photo'
     return 'Smile'
 }
 
-function artwork(svg: string) {
-    return new Graphics().svg(
-        '<svg xmlns="http://www.w3.org/2000/svg">' + svgFragment(svg) + '</svg>',
-    )
-}
-
-// Solve for the centre of the mitten. The elbows bend outwards on both sides.
-function reach(actor: Actor, side: 'left' | 'right', x: number, y: number) {
-    const arm = actor.joint(side + 'Arm')
-    const forearm = actor.joint(side + 'Forearm')
-    const dx = x - arm.x
-    const dy = y - actor.joint('pelvis').y - arm.y
-    const upper = forearm.y
-    const lower = actor.joint(side + 'Hand').y + 7
-    const cosine = (dx * dx + dy * dy - upper * upper - lower * lower) / (2 * upper * lower)
-    const elbow = (side === 'left' ? -1 : 1) * Math.acos(Math.max(-1, Math.min(1, cosine)))
-    arm.rotation =
-        Math.atan2(-dx, dy) - Math.atan2(lower * Math.sin(elbow), upper + lower * Math.cos(elbow))
-    forearm.rotation = elbow
-}
-
-export function photoScene(engine: Engine) {
+export function photoScene(engine: Engine, skin: Skin) {
     const stage = engine.app.stage.addChild(new Container())
     const start = 114
     const stop = start + strideSpeed * arrival
@@ -47,7 +25,7 @@ export function photoScene(engine: Engine) {
     stage.addChild(artwork(studio))
     const shadow = stage.addChild(new Graphics().ellipse(0, 0, 86, 10).fill(0x603f43))
     stage.addChild(artwork(table)).position.set(stop + 52, floor - 84)
-    const actor = engine.add(terje)
+    const actor = engine.add(skin)
     actor.autoUpdate = false
     stage.addChild(actor.root)
     const sleeves = stage.addChild(new RenderLayer())
@@ -116,13 +94,10 @@ export function photoScene(engine: Engine) {
     seek(0)
     return {
         seek,
+        duration,
+        phase: scenePhase,
         resize() {
-            const { width, height } = engine.app.screen
-            stage.scale.set(Math.min(width / 900, height / 480))
-            stage.position.set(
-                (width - 900 * stage.scale.x) / 2,
-                (height - 480 * stage.scale.y) / 2,
-            )
+            fit(stage, engine)
         },
         destroy() {
             timeline.kill()

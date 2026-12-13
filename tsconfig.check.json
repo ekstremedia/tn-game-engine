@@ -8,5 +8,5 @@
             "/dist/*": ["./dist/*"]
         }
     },
-    "include": ["demo.ts", "tests/*.ts", "vite.library.ts"]
+    "include": ["demo.ts", "demo/**/*.ts", "tests/*.ts", "vite.library.ts"]
 }

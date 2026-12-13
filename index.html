@@ -224,6 +224,60 @@
                     font-size: 17px;
                 }
             }
+
+            [hidden] {
+                display: none !important;
+            }
+            .cast {
+                display: flex;
+                gap: 24px;
+                flex-wrap: wrap;
+                margin-top: 14px;
+            }
+            .cast label {
+                font-size: 14px;
+                margin: 0;
+                gap: 12px;
+            }
+            .cast select {
+                padding: 6px 9px;
+            }
+            h1 select {
+                width: 100%;
+                padding: 4px 6px;
+                font-size: 32px;
+                font-weight: 700;
+            }
+            .tabs button {
+                white-space: nowrap;
+            }
+            @media (max-width: 610px) {
+                header {
+                    flex-direction: column;
+                    align-items: start;
+                    gap: 14px;
+                }
+                .tabs {
+                    width: 100%;
+                }
+                .cast {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 10px;
+                }
+                .cast label {
+                    display: grid;
+                    grid-template-columns: 1fr;
+                    gap: 5px;
+                    font-size: 13px;
+                }
+                .cast select {
+                    width: 100%;
+                }
+                h1 select {
+                    font-size: 22px;
+                }
+            }
         </style>
     </head>
     <body>
@@ -239,26 +293,15 @@
                     >
                         Character
                     </button>
-                    <button
-                        role="tab"
-                        id="scene-tab"
-                        aria-controls="scene-controls"
-                        aria-selected="false"
-                        tabindex="-1"
-                    >
-                        Scene
-                    </button>
                 </div>
             </header>
             <article>
                 <section><div id="stage"></div></section>
                 <aside role="tabpanel" id="character-controls" aria-labelledby="character-tab">
-                    <h1>Terje</h1>
+                    <h1><select aria-label="Character" id="character"></select></h1>
                     <small>Motion</small>
                     <nav></nav>
-                    <label
-                        >Expression<select
-                        ></select></label
+                    <label>Expression<select id="expression"></select></label
                     ><label
                         >Speed<input type="range" min=".25" max="2" step=".25" value="1" /><output
                             >1×</output
@@ -266,8 +309,9 @@
                     ><label>Skeleton<input type="checkbox" /></label
                     ><button id="pause">Pause</button>
                 </aside>
-                <div role="tabpanel" id="scene-controls" aria-labelledby="scene-tab" hidden>
-                    <h2>Photo time <span id="phase"></span></h2>
+                <div role="tabpanel" id="scene-controls" hidden>
+                    <h2><span id="phase"></span><b id="scene-title">Photo time</b></h2>
+                    <div class="cast"></div>
                     <div class="transport">
                         <button id="play-scene">Pause</button><button id="replay">Replay</button>
                         <input
