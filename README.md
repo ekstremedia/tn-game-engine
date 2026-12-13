@@ -5,7 +5,7 @@ A TypeScript engine for 2D browser games and animated website characters.
 
 ## Try the playground
 
-Use Node 22.18+ and Yarn Classic. Run `yarn install --frozen-lockfile` and `yarn dev`, then open the printed URL. Switch between idle, wave and walk, change expressions, reveal the joints or adjust playback speed. The playground respects reduced motion.
+Use Node 22.18+ and Yarn Classic. Run `yarn install --frozen-lockfile` and `yarn dev`, then open the printed URL. Switch between idle, wave and three walking directions, change expressions, reveal the joints or adjust playback speed. The playground respects reduced motion.
 
 Run `yarn build` for the library and static playground. Run `yarn typecheck` to check the engine, demo and tests. Run `yarn test` with CHROME pointing to a Chromium headless shell for the browser checks.
 
@@ -53,12 +53,16 @@ person.play(wave, false)
 
 Choose `shirt` or `hoodie`. Set `parts` to replace individual SVG fragments in joint-local coordinates. For example, `parts: { hair: '' }` hides the hair. See `src/terje.ts` for a custom hairstyle. Use trusted artwork only.
 
-All adults start with `calm-happy` and support `neutral`, `happy`, `surprised`, `sleepy`, `sad`, `crying`, `angry`, `laughing` and `thoughtful`. Changing expressions preserves the current motion.
+All adults start with `calm-happy` and support `neutral`, `happy`, `surprised`, `sleepy`, `sad`, `crying`, `angry`, `laughing` and `thoughtful`. Changing expressions preserves the current motion. Crying adds falling tears that follow the playback speed and pause with the actor.
 
+## Walk in a game
 
+Use `actor.play(walk)` for the front-facing walk down. Use `actor.play(walkRight)` or `actor.play(walkLeft)` for the mirrored side stride. Import the clips from `tn-game-engine` and start a clip once per direction change.
+
+All clips walk in place. Move the actor in your game loop. For a rightward step, add `strideSpeed * elapsedSeconds * engine.speed * actor.root.scale.x` to `actor.root.x` each frame. Subtract the same amount for leftward motion. The exported `strideSpeed` matches the planted shoe's speed in local pixels per second.
 
 ## License
 
-Engine and example code © 2026 Terje Nesthus, MIT. Terje demo artwork © 2026 Terje Nesthus, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Terje Nesthus, link to [the source](https://github.com/ekstremedia/tn-game-engine) and license, and indicate changes.
+Engine and example code © 2026 Terje Nesthus, MIT. Terje demo artwork and shared adult SVG artwork © 2026 Terje Nesthus, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Terje Nesthus, link to [the source](https://github.com/ekstremedia/tn-game-engine) and license, and indicate changes.
 
 Dependencies retain their own terms, including [PixiJS](https://github.com/pixijs/pixijs/blob/dev/LICENSE) and the [GSAP Standard License](https://gsap.com/community/standard-license/).

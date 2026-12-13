@@ -21,7 +21,11 @@ test('Terje playground and standalone package', async (t) => {
     const canvas = page.locator('canvas')
     assert.deepEqual(await canvas.screenshot(), await canvas.screenshot())
     await page.getByText('Resume', { exact: true }).click()
-    await page.getByText('Walk', { exact: true }).click()
+    await page.locator('select').selectOption('crying')
+    for (const direction of ['left', 'right', 'down']) {
+        await page.getByRole('button', { name: 'Walk ' + direction }).click()
+        assert.equal(await page.locator('select').inputValue(), 'crying')
+    }
     await page.setViewportSize({ width: 375, height: 760 })
     await page.waitForFunction(() => document.querySelector('canvas')!.clientWidth < 375)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 375))

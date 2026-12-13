@@ -38,8 +38,7 @@ export class Actor {
                 new Container(),
             )
             this.joints.set(bone.id, joint)
-            joint.zIndex = bone.layer ?? 0
-            const art = joint.addChild(new Graphics(bone.svg ? geometry(bone.svg) : geometry('')))
+            const art = joint.addChild(new Graphics(geometry(bone.svg ?? '')))
             if (bone.hidden) art.visible = false
             if (bone.mirror) art.scale.x = -1
             this.slots.set(bone.id, art)
@@ -80,9 +79,11 @@ export class Actor {
     }
     private reset() {
         this.timeline?.kill()
-        for (const { id, x, y } of this.skin.bones) {
+        for (const bone of this.skin.bones) {
+            const { id, x, y } = bone
             const joint = this.joint(id)
             joint.position.set(x, y)
+            joint.zIndex = bone.layer ?? 0
             joint.angle = 0
             joint.scale.set(1)
         }
@@ -202,3 +203,4 @@ export class Engine {
 }
 export { idle, wave, walk } from './clips.js'
 export { createAdult, type AdultOptions } from './adult.js'
+export { walkLeft, walkRight, strideSpeed } from './sideWalk.js'

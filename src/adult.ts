@@ -57,15 +57,11 @@ export function createAdult({
             layer: 5,
         },
         { id: 'head', parent: 'neck', x: 0, y: -59, svg: head },
-        { id: 'leftTear', parent: 'head', x: -35, y: 10, svg: tear, hidden: true, layer: 1 },
-        { id: 'rightTear', parent: 'head', x: 35, y: 10, svg: tear, hidden: true, layer: 1 },
-        ...['hair', 'eyes', 'brows', 'mouth'].map((id) => ({
-            id,
-            parent: 'head',
-            x: 0,
-            y: 0,
-            svg: id === 'hair' ? hair : undefined,
-        })),
+        { id: 'hair', parent: 'head', x: 0, y: 0, svg: hair },
+        { id: 'face', parent: 'head', x: 0, y: 0 },
+        ...['eyes', 'brows', 'mouth'].map((id) => ({ id, parent: 'face', x: 0, y: 0 })),
+        { id: 'leftTear', parent: 'face', x: -35, y: 10, svg: tear, hidden: true },
+        { id: 'rightTear', parent: 'face', x: 35, y: 10, svg: tear, hidden: true },
     ]
     for (const side of [-1, 1]) {
         const name = side === 1 ? 'right' : 'left'

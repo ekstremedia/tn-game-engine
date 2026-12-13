@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { GraphicsContext } from 'pixi.js'
-import { Actor, idle, walk, wave } from '../dist/index.js'
+import { Actor, idle, walk, wave, walkRight, walkLeft, strideSpeed } from '../dist/index.js'
 import { terje } from '../dist/terje.js'
 
 function character(t: test.TestContext) {
@@ -56,4 +56,29 @@ test('switching clips resets the pose and stops the previous timeline', (t) => {
     assert.equal(actor.joint('rightArm').angle, -20)
     assert.equal(actor.joint('pelvis').x, 0)
     assert.equal(actor.joint('leftShin').y, 34)
+})
+
+test('side strides mirror each other and match the ground speed over two loops', (t) => {
+    const right = character(t)
+    const left = character(t)
+    right.play(walkRight)
+    left.play(walkLeft)
+    for (let frame = 0; frame < 240; frame++) {
+        for (const id of ['leftFoot', 'rightFoot', 'leftHand', 'rightHand', 'face']) {
+            const a = right.root.toLocal({ x: 0, y: 0 }, right.joint(id))
+            const b = left.root.toLocal({ x: 0, y: 0 }, left.joint(id))
+            assert.ok(Math.abs(a.x + b.x) < 0.001 && Math.abs(a.y - b.y) < 0.001, id)
+        }
+        const support = right.joint(frame % 120 < 60 ? 'leftFoot' : 'rightFoot')
+        const ankle = right.root.toLocal({ x: 0, y: 0 }, support)
+        const expected = strideSpeed * (0.25 - (frame % 60) / 120)
+        assert.ok(Math.abs(ankle.x - expected) < 0.01, 'sliding shoe')
+        assert.ok(Math.abs(ankle.y + 19) < 0.01, 'floating shoe')
+        right.update(1 / 120)
+        left.update(1 / 120)
+    }
+    left.play(walk)
+    assert.equal(left.joint('pelvis').scale.x, 1)
+    assert.equal(left.joint('face').x, 0)
+    assert.equal(left.joint('rightArm').zIndex, 3)
 })

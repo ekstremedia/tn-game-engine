@@ -1,4 +1,4 @@
-import { Engine, idle, wave, walk } from './src/index.js'
+import { Engine, idle, wave, walk, walkLeft, walkRight } from './src/index.js'
 import { terje } from './src/terje.js'
 function find<T extends HTMLElement = HTMLElement>(selector: string) {
     const element = document.querySelector<T>(selector)
@@ -21,7 +21,13 @@ function layout() {
 app.renderer.on('resize', layout)
 actor.play(idle)
 layout()
-for (const [name, clip] of Object.entries({ Idle: idle, Wave: wave, Walk: walk })) {
+for (const [name, clip] of Object.entries({
+    Idle: idle,
+    Wave: wave,
+    'Walk down': walk,
+    'Walk left': walkLeft,
+    'Walk right': walkRight,
+})) {
     const button = document.createElement('button')
     button.textContent = name
     button.ariaPressed = String(clip === idle)
@@ -34,6 +40,7 @@ for (const [name, clip] of Object.entries({ Idle: idle, Wave: wave, Walk: walk }
 }
 for (const face of Object.keys(terje.faces))
     expression.add(new Option(face.replace('-', ' '), face))
+expression.value = terje.initial
 expression.onchange = () => {
     actor.express(expression.value)
     app.render()

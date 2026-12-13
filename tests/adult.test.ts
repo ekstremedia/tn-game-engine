@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Graphics, GraphicsContext } from 'pixi.js'
-import { Actor, createAdult, idle, walk, wave } from '../dist/index.js'
+import { Actor, createAdult, idle, walk, wave, walkLeft, walkRight } from '../dist/index.js'
 import { terje } from '../dist/terje.js'
 
 test('an outfit changes the artwork without changing joints or shared motions', (t) => {
@@ -23,14 +23,23 @@ test('an outfit changes the artwork without changing joints or shared motions', 
     }
     const context = new GraphicsContext()
     const actor = new Actor(adult, () => context)
+    const reference = new Actor(terje, () => context)
     t.after(() => {
+        reference.destroy()
         actor.destroy()
         context.destroy()
     })
-    for (const clip of [idle, wave, walk]) {
+    for (const clip of [idle, wave, walk, walkLeft, walkRight]) {
         actor.play(clip)
         actor.update(0.25)
-        assert.ok(actor.root.children.length)
+        reference.play(clip)
+        reference.update(0.25)
+        for (const id of ['head', 'leftFoot', 'rightHand']) {
+            assert.deepEqual(
+                actor.joint(id).getGlobalTransform(),
+                reference.joint(id).getGlobalTransform(),
+            )
+        }
     }
     adult.faces.sad.mouth = ''
     assert.ok(terje.faces.sad.mouth)
