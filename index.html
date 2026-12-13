@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Terje · TN Game Engine</title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: #101725;
+                color: #f8f6ee;
+                font: 16px system-ui;
+            }
+            main {
+                max-width: 940px;
+                margin: auto;
+                padding: 5vw 20px;
+            }
+            header,
+            footer,
+            nav,
+            label {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+            }
+            header,
+            footer {
+                padding: 18px 0;
+                color: #afc2dc;
+                font: 13px monospace;
+            }
+            strong {
+                color: #ffd35d;
+            }
+            article {
+                display: grid;
+                grid-template-columns: 1.65fr 1fr;
+                background: #1b273b;
+                border: 1px solid #35435b;
+                border-radius: 24px;
+                overflow: hidden;
+            }
+            section {
+                position: relative;
+                background: radial-gradient(ellipse at center, #476187, #213454);
+                min-height: 490px;
+            }
+            section:before {
+                content: '';
+                position: absolute;
+                bottom: 11%;
+                left: 31%;
+                width: 38%;
+                height: 5%;
+                background: #10172a66;
+                border-radius: 100%;
+            }
+            #stage {
+                position: absolute;
+                inset: 0;
+            }
+            aside {
+                padding: 32px;
+            }
+            h1 {
+                font-size: 40px;
+                margin: 0 0 25px;
+            }
+            button,
+            select {
+                color: inherit;
+                background: #283851;
+                font: inherit;
+                padding: 10px;
+                border: 1px solid #455572;
+                border-radius: 9px;
+                cursor: pointer;
+            }
+            nav {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+            button {
+                flex: 1;
+            }
+            button:hover {
+                border-color: #ffd35d;
+            }
+            button[aria-pressed='true'],
+            #pause {
+                color: #152036;
+                background: #ffd35d;
+            }
+            label,
+            small {
+                color: #c5d2e6;
+                margin: 22px 0;
+            }
+            small {
+                display: block;
+                margin-bottom: 8px;
+            }
+            input {
+                accent-color: #ffd35d;
+            }
+            #pause {
+                width: 100%;
+            }
+            a {
+                color: inherit;
+            }
+            @media (max-width: 720px) {
+                article {
+                    display: block;
+                }
+                section {
+                    min-height: 340px;
+                }
+                main {
+                    padding: 6px 12px;
+                }
+                aside {
+                    padding: 18px;
+                }
+                h1 {
+                    font-size: 26px;
+                    margin: 0;
+                }
+                label {
+                    margin: 14px 0;
+                }
+            }
+
+            .tabs,
+            .transport {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+            .tabs button {
+                font-size: 14px;
+                padding: 8px 16px;
+                border-radius: 20px;
+                color: #c5d2e6;
+                background: transparent;
+            }
+            .tabs [aria-selected='true'] {
+                color: #162038;
+                background: #ffd35d;
+                border-color: #ffd35d;
+            }
+            article.scene {
+                display: block;
+            }
+            .scene section {
+                min-height: 0;
+                aspect-ratio: 900/480;
+                background: #314769;
+            }
+            .scene section:before {
+                display: none;
+            }
+            #scene-controls {
+                padding: 22px 26px;
+            }
+            .transport {
+                gap: 14px;
+                margin-top: 14px;
+            }
+            .transport button {
+                flex: none;
+                font-size: 14px;
+            }
+            .transport input {
+                flex: 1;
+                min-width: 0;
+            }
+            .transport output {
+                font: 13px monospace;
+                color: #c5d2e6;
+            }
+            #play-scene {
+                background: #ffd35d;
+                color: #152036;
+                min-width: 80px;
+            }
+            #scene-controls h2 {
+                margin: 0;
+                font-size: 21px;
+            }
+            #scene-controls h2 span {
+                font-size: 13px;
+                float: right;
+                color: #afc2dc;
+                font-weight: 400;
+            }
+            @media (max-width: 550px) {
+                header {
+                    font-size: 11px;
+                }
+                .tabs button {
+                    padding: 7px 10px;
+                }
+                #scene-controls {
+                    padding: 14px;
+                }
+                .transport {
+                    flex-wrap: wrap;
+                    gap: 8px;
+                }
+                .transport input {
+                    flex-basis: 100%;
+                    order: -1;
+                }
+                .transport output {
+                    margin-left: auto;
+                }
+                #scene-controls h2 {
+                    font-size: 17px;
+                }
+            }
+
+            [hidden] {
+                display: none !important;
+            }
+            .cast {
+                display: flex;
+                gap: 24px;
+                flex-wrap: wrap;
+                margin-top: 14px;
+            }
+            .cast label {
+                font-size: 14px;
+                margin: 0;
+                gap: 12px;
+            }
+            .cast select {
+                padding: 6px 9px;
+            }
+            h1 select {
+                width: 100%;
+                padding: 4px 6px;
+                font-size: 32px;
+                font-weight: 700;
+            }
+            .tabs button {
+                white-space: nowrap;
+            }
+            @media (max-width: 610px) {
+                header {
+                    flex-direction: column;
+                    align-items: start;
+                    gap: 14px;
+                }
+                .tabs {
+                    width: 100%;
+                }
+                .cast {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 10px;
+                }
+                .cast label {
+                    display: grid;
+                    grid-template-columns: 1fr;
+                    gap: 5px;
+                    font-size: 13px;
+                }
+                .cast select {
+                    width: 100%;
+                }
+                h1 select {
+                    font-size: 22px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <header>
+                <strong>TN / GAME ENGINE</strong>
+                <div class="tabs" role="tablist" aria-label="Playground">
+                    <button
+                        role="tab"
+                        id="character-tab"
+                        aria-controls="character-controls"
+                        aria-selected="true"
+                    >
+                        Character
+                    </button>
+                </div>
+            </header>
+            <article>
+                <section><div id="stage"></div></section>
+                <aside role="tabpanel" id="character-controls" aria-labelledby="character-tab">
+                    <h1><select aria-label="Character" id="character"></select></h1>
+                    <small>Motion</small>
+                    <nav></nav>
+                    <label>Expression<select id="expression"></select></label
+                    ><label
+                        >Speed<input type="range" min=".25" max="2" step=".25" value="1" /><output
+                            >1×</output
+                        ></label
+                    ><label>Skeleton<input type="checkbox" /></label
+                    ><button id="pause">Pause</button>
+                </aside>
+                <div role="tabpanel" id="scene-controls" hidden>
+                    <h2><span id="phase"></span><b id="scene-title">Photo time</b></h2>
+                    <div class="cast"></div>
+                    <div class="transport">
+                        <button id="play-scene">Pause</button><button id="replay">Replay</button>
+                        <input
+                            aria-label="Scene timeline"
+                            type="range"
+                            min="0"
+                            step="0.01"
+                            value="0"
+                            id="scrub"
+                        />
+                        <output id="time" for="scrub"></output>
+                    </div>
+                </div>
+            </article>
+            <footer>
+                <a href="https://github.com/ekstremedia/tn-game-engine">Terje Nesthus · CC BY 4.0</a
+                ><span id="fps"></span>
+            </footer>
+        </main>
+        <script type="module" src="/demo.ts"></script>
+    </body>
+</html>

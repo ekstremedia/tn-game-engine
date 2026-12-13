@@ -1,0 +1,12 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "rootDir": ".",
+        "noEmit": true,
+        "types": ["node", "vite/client"],
+        "paths": {
+            "/dist/*": ["./dist/*"]
+        }
+    },
+    "include": ["demo.ts", "demo/**/*.ts", "tests/*.ts", "vite.library.ts"]
+}

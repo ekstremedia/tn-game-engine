@@ -7,7 +7,9 @@
         "skipLibCheck": true,
         "declaration": true,
         "rootDir": "src",
-        "outDir": "dist"
+        "outDir": "dist",
+        "types": ["vite/client"],
+        "emitDeclarationOnly": true
     },
     "include": ["src"]
 }
