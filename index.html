@@ -135,14 +135,124 @@
                     margin: 14px 0;
                 }
             }
+
+            .tabs,
+            .transport {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+            .tabs button {
+                font-size: 14px;
+                padding: 8px 16px;
+                border-radius: 20px;
+                color: #c5d2e6;
+                background: transparent;
+            }
+            .tabs [aria-selected='true'] {
+                color: #162038;
+                background: #ffd35d;
+                border-color: #ffd35d;
+            }
+            article.scene {
+                display: block;
+            }
+            .scene section {
+                min-height: 0;
+                aspect-ratio: 900/480;
+                background: #314769;
+            }
+            .scene section:before {
+                display: none;
+            }
+            #scene-controls {
+                padding: 22px 26px;
+            }
+            .transport {
+                gap: 14px;
+                margin-top: 14px;
+            }
+            .transport button {
+                flex: none;
+                font-size: 14px;
+            }
+            .transport input {
+                flex: 1;
+                min-width: 0;
+            }
+            .transport output {
+                font: 13px monospace;
+                color: #c5d2e6;
+            }
+            #play-scene {
+                background: #ffd35d;
+                color: #152036;
+                min-width: 80px;
+            }
+            #scene-controls h2 {
+                margin: 0;
+                font-size: 21px;
+            }
+            #scene-controls h2 span {
+                font-size: 13px;
+                float: right;
+                color: #afc2dc;
+                font-weight: 400;
+            }
+            @media (max-width: 550px) {
+                header {
+                    font-size: 11px;
+                }
+                .tabs button {
+                    padding: 7px 10px;
+                }
+                #scene-controls {
+                    padding: 14px;
+                }
+                .transport {
+                    flex-wrap: wrap;
+                    gap: 8px;
+                }
+                .transport input {
+                    flex-basis: 100%;
+                    order: -1;
+                }
+                .transport output {
+                    margin-left: auto;
+                }
+                #scene-controls h2 {
+                    font-size: 17px;
+                }
+            }
         </style>
     </head>
     <body>
         <main>
-            <header><strong>TN / GAME ENGINE</strong>CHARACTER LAB</header>
+            <header>
+                <strong>TN / GAME ENGINE</strong>
+                <div class="tabs" role="tablist" aria-label="Playground">
+                    <button
+                        role="tab"
+                        id="character-tab"
+                        aria-controls="character-controls"
+                        aria-selected="true"
+                    >
+                        Character
+                    </button>
+                    <button
+                        role="tab"
+                        id="scene-tab"
+                        aria-controls="scene-controls"
+                        aria-selected="false"
+                        tabindex="-1"
+                    >
+                        Scene
+                    </button>
+                </div>
+            </header>
             <article>
                 <section><div id="stage"></div></section>
-                <aside>
+                <aside role="tabpanel" id="character-controls" aria-labelledby="character-tab">
                     <h1>Terje</h1>
                     <small>Motion</small>
                     <nav></nav>
@@ -156,10 +266,25 @@
                     ><label>Skeleton<input type="checkbox" /></label
                     ><button id="pause">Pause</button>
                 </aside>
+                <div role="tabpanel" id="scene-controls" aria-labelledby="scene-tab" hidden>
+                    <h2>Photo time <span id="phase"></span></h2>
+                    <div class="transport">
+                        <button id="play-scene">Pause</button><button id="replay">Replay</button>
+                        <input
+                            aria-label="Scene timeline"
+                            type="range"
+                            min="0"
+                            step="0.01"
+                            value="0"
+                            id="scrub"
+                        />
+                        <output id="time" for="scrub"></output>
+                    </div>
+                </div>
             </article>
             <footer>
                 <a href="https://github.com/ekstremedia/tn-game-engine">Terje Nesthus · CC BY 4.0</a
-                ><span></span>
+                ><span id="fps"></span>
             </footer>
         </main>
         <script type="module" src="/demo.ts"></script>

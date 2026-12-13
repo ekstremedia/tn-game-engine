@@ -46,6 +46,39 @@ test('Terje playground and standalone package', async (t) => {
     })
     const canvas = page.locator('canvas')
     assert.deepEqual(await canvas.screenshot(), await canvas.screenshot())
+    await t.test(
+        'scene plays, scrubs through the shutter and restores the paused character',
+        async () => {
+            const tab = page.getByRole('tab', { name: 'Scene' })
+            await tab.click()
+            await page.waitForFunction(
+                () => document.querySelector<HTMLInputElement>('#scrub')!.valueAsNumber > 0.05,
+            )
+            await page.getByRole('button', { name: 'Pause' }).click()
+            const scrub = page.getByRole('slider', { name: 'Scene timeline' })
+            const seek = async (seconds: number) =>
+                scrub.evaluate((input: HTMLInputElement, t) => {
+                    input.valueAsNumber = t
+                    input.dispatchEvent(new Event('input'))
+                }, seconds)
+            await seek(4.75)
+            await page.getByText('Pick up the camera').waitFor()
+            const pickup = await canvas.screenshot()
+            await seek(6.67)
+            await page.getByText('Take a photo').waitFor()
+            assert.notDeepEqual(await canvas.screenshot(), pickup)
+            await seek(8.4)
+            await page.getByText('Smile').waitFor()
+            await seek(4.75)
+            assert.deepEqual(await canvas.screenshot(), pickup)
+            await page.getByRole('button', { name: 'Replay' }).click()
+            await page.getByText('Walk to the table').waitFor()
+            await tab.press('ArrowLeft')
+            await page.getByRole('button', { name: 'Resume' }).waitFor()
+            assert.equal(await page.locator('select').inputValue(), 'happy')
+            assert.equal(await canvas.count(), 1)
+        },
+    )
     await page.getByText('Resume', { exact: true }).click()
     await page.locator('select').selectOption('crying')
     for (const direction of ['left', 'right', 'down']) {
@@ -58,6 +91,13 @@ test('Terje playground and standalone package', async (t) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.reload()
     await page.getByText('Reduced motion').waitFor()
+    await t.test('small screens allow manual scene previews with reduced motion', async () => {
+        await page.getByRole('tab', { name: 'Scene' }).click()
+        assert.ok(await page.locator('#play-scene').isDisabled())
+        assert.equal(await page.locator('#scrub').inputValue(), '0')
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        await page.getByRole('tab', { name: 'Character' }).click()
+    })
     const standing = await canvas.screenshot()
     await page.getByRole('button', { name: 'Sit down' }).click()
     assert.notDeepEqual(await canvas.screenshot(), standing)

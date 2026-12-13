@@ -28,6 +28,8 @@ export type Skin = {
 
 export class Actor {
     readonly root = new Container()
+    /** Disable when a scene drives this actor with its own timeline. */
+    autoUpdate = true
     private behind = this.root.addChild(new RenderLayer())
     private joints = new Map<string, Container>()
     private slots = new Map<string, Graphics>()
@@ -193,7 +195,8 @@ export class Engine {
         host.appendChild(app.canvas)
         app.ticker.maxFPS = fps
         app.ticker.add(({ deltaMS }) => {
-            for (const actor of engine.actors) actor.update((deltaMS * engine.speed) / 1000)
+            for (const actor of engine.actors)
+                if (actor.autoUpdate) actor.update((deltaMS * engine.speed) / 1000)
         })
         document.addEventListener('visibilitychange', engine.sync)
         engine.motion.addEventListener('change', engine.sync)
