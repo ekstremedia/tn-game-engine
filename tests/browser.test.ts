@@ -60,5 +60,43 @@ test('Terje playground and standalone package', async (t) => {
         }),
         0,
     )
+    await t.test('the bent knee has an unbroken outer contour in both directions', async () => {
+        await page.evaluate(async () => {
+            const { Engine, walkLeft, walkRight } = await import('/dist/index.js')
+            const { terje } = await import('/dist/terje.js')
+            const host = document.createElement('div')
+            host.style.cssText = 'width:320px;height:360px'
+            document.body.append(host)
+            const engine = await Engine.mount(host, { resolution: 1 })
+            const actor = engine.add(terje)
+            actor.root.position.set(160, 330)
+            actor.joint('leftArm').visible = false
+            const canvas = document.createElement('canvas')
+            canvas.width = 320
+            canvas.height = 360
+            const ctx = canvas.getContext('2d')!
+            for (const clip of [walkLeft, walkRight]) {
+                actor.play(clip)
+                actor.update(0.75)
+                engine.app.render()
+                ctx.clearRect(0, 0, 320, 360)
+                ctx.drawImage(engine.app.canvas, 0, 0)
+                // Sample the ink along the exposed arc from thigh to shin.
+                const thigh = actor.joint('leftThigh')
+                const shin = actor.joint('leftShin')
+                for (let i = 0; i <= 12; i++) {
+                    const angle = (shin.rotation * i) / 12
+                    const { x, y } = thigh.toGlobal({
+                        x: 18 * Math.cos(angle),
+                        y: shin.y + 18 * Math.sin(angle),
+                    })
+                    const [red, , , alpha] = ctx.getImageData(x, y, 1, 1).data
+                    if (alpha < 240 || red > 40) throw Error('Broken knee outline at sample ' + i)
+                }
+            }
+            engine.destroy()
+            host.remove()
+        })
+    })
     assert.deepEqual(errors, [])
 })

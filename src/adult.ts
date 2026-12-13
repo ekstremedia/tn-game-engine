@@ -2,7 +2,7 @@ import type { Bone, Skin } from './index.js'
 import { path } from './art.js'
 import { adultExpressions, crying, tear } from './expressions.js'
 
-type Limb = 'Thigh' | 'Shin' | 'Foot' | 'Arm' | 'Forearm' | 'Hand'
+type Limb = 'Thigh' | 'Knee' | 'Shin' | 'Foot' | 'Arm' | 'Forearm' | 'Hand'
 type Part = 'hair' | 'head' | 'neck' | 'torso' | `${'left' | 'right'}${Limb}`
 export interface AdultOptions {
     skin?: string
@@ -75,6 +75,8 @@ export function createAdult({
     ]
     for (const side of [-1, 1]) {
         const name = side === 1 ? 'right' : 'left'
+        const customLeg = (art: Partial<Record<Part, string>>) =>
+            art[`${name}Thigh`] !== undefined || art[`${name}Shin`] !== undefined
         const mirror = side === -1
         bones.push(
             {
@@ -82,14 +84,25 @@ export function createAdult({
                 parent: 'pelvis',
                 x: side * 20,
                 y: 0,
-                svg: path('M-18 0 H18 V36 Q0 51 -18 36Z', pants),
+                svg: path('M-18 0 H18 V34 C18 44 10 52 0 52 S-18 44 -18 34Z', pants),
             },
             {
                 id: name + 'Shin',
                 parent: name + 'Thigh',
                 x: 0,
                 y: 34,
-                svg: path('M-18 -5 V35 H18 V-5', pants),
+                svg: path('M-18 0 V17 Q-18 33 0 37 Q18 33 18 17 V0', pants),
+            },
+            // Cover the shin's inner stroke with trouser fabric. The rounded
+            // thigh supplies the outer contour at every knee angle.
+            {
+                id: name + 'Knee',
+                parent: name + 'Thigh',
+                x: 0,
+                y: 34,
+                layer: 1,
+                svg: customLeg(parts) ? '' : path('M-16 -23 H16 V0 H-16Z', pants, 0, 'none'),
+                sideSvg: customLeg(sideParts) ? '' : undefined,
             },
             {
                 id: name + 'Foot',
