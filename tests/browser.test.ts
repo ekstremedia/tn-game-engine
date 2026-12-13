@@ -17,7 +17,33 @@ test('Terje playground and standalone package', async (t) => {
     await page.getByText('Wave', { exact: true }).click()
     await page.locator('select').selectOption('happy')
     await page.locator('input[type=checkbox]').check()
-    await page.getByText('Pause', { exact: true }).click()
+    await t.test('pause records user intent even when the stage is offscreen', async () => {
+        await page.locator('#stage').evaluate(
+            (stage) =>
+                new Promise<void>((resolve) => {
+                    stage.style.transform = 'translateX(-200vw)'
+                    const observer = new IntersectionObserver(([entry]) => {
+                        if (entry.isIntersecting) return
+                        observer.disconnect()
+                        resolve()
+                    })
+                    observer.observe(stage)
+                }),
+        )
+        const button = page.locator('#pause')
+        await button.click()
+        await page.locator('#stage').evaluate((stage) => (stage.style.transform = ''))
+        assert.equal(await button.textContent(), 'Resume')
+    })
+    await t.test('reduced motion changes preserve manual pause without a reload', async () => {
+        const button = page.locator('#pause')
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.getByText('Reduced motion').waitFor({ timeout: 1500 })
+        assert.ok(await button.isDisabled())
+        await page.emulateMedia({ reducedMotion: 'no-preference' })
+        await page.getByText('Resume', { exact: true }).waitFor()
+        assert.ok(await button.isEnabled())
+    })
     const canvas = page.locator('canvas')
     assert.deepEqual(await canvas.screenshot(), await canvas.screenshot())
     await page.getByText('Resume', { exact: true }).click()
@@ -52,7 +78,16 @@ test('Terje playground and standalone package', async (t) => {
                 a.play(wave, false)
                 a.update(0.5)
                 if (a.joint('rightArm').angle > -70) throw Error('Missing wave')
-                engine.remove(a)
+                if (i === 0) engine.remove(a)
+                else {
+                    a.showSkeleton(true)
+                    a.destroy()
+                    b.play(wave)
+                    const ticker = engine.app.ticker
+                    ticker.update(performance.now() + 100)
+                    if (b.joint('rightArm').angle >= -20)
+                        throw Error('Surviving actor did not advance')
+                }
                 if (!a.root.destroyed || b.root.destroyed) throw Error('Incorrect cleanup')
                 for (const face in terje.faces) {
                     b.express(face)

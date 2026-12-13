@@ -215,11 +215,16 @@ export class Engine {
             return context
         })
         this.actors.add(actor)
+        actor.root.once('destroyed', () => this.actors.delete(actor))
         this.app.stage.addChild(actor.root)
         return actor
     }
     remove(actor: Actor) {
-        if (this.actors.delete(actor)) actor.destroy()
+        if (this.actors.has(actor)) actor.destroy()
+    }
+    /** Explicit pause state, independent of visibility and motion preferences. */
+    get paused() {
+        return !this.running
     }
     pause() {
         this.running = false

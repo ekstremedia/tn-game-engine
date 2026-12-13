@@ -64,21 +64,23 @@ speed.oninput = () => {
     engine.speed = speed.valueAsNumber
     find<HTMLOutputElement>('output').value = engine.speed + '×'
 }
+function syncPauseButton() {
+    pause.disabled = reducedMotion.matches
+    const label = engine.paused ? 'Resume' : 'Pause'
+    pause.textContent = reducedMotion.matches ? 'Reduced motion' : label
+}
 pause.onclick = () => {
-    if (app.ticker.started) {
-        engine.pause()
-        pause.textContent = 'Resume'
-    } else {
-        engine.resume()
-        pause.textContent = 'Pause'
-    }
+    if (engine.paused) engine.resume()
+    else engine.pause()
+    syncPauseButton()
 }
-if (reducedMotion.matches) {
-    pause.disabled = true
-    pause.textContent = 'Reduced motion'
-}
+reducedMotion.addEventListener('change', syncPauseButton)
+syncPauseButton()
 app.ticker.add(() => {
     if (app.ticker.lastTime % 500 < 20)
         find('span').textContent = Math.round(app.ticker.FPS) + ' FPS'
 })
-if (import.meta.hot) import.meta.hot.dispose(() => engine.destroy())
+import.meta.hot?.dispose(() => {
+    reducedMotion.removeEventListener('change', syncPauseButton)
+    engine.destroy()
+})
