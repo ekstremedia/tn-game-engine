@@ -1,4 +1,4 @@
-import { Application, Container, Graphics, GraphicsContext } from 'pixi.js'
+import { Application, Container, Graphics, GraphicsContext, RenderLayer } from 'pixi.js'
 import { gsap } from 'gsap'
 
 export type Bone = {
@@ -20,11 +20,14 @@ export type Skin = {
     bones: Bone[]
     faces: Record<string, Record<string, string>>
     initial: string
+    /** Whole joint subtrees to draw behind the body, back to front. */
+    sideBehind?: readonly string[]
     effects?: Record<string, Clip>
 }
 
 export class Actor {
     readonly root = new Container()
+    private behind = this.root.addChild(new RenderLayer())
     private joints = new Map<string, Container>()
     private slots = new Map<string, Graphics>()
     private overlay = new Graphics()
@@ -83,6 +86,11 @@ export class Actor {
     }
     private reset(view?: Clip['view']) {
         this.timeline?.kill()
+        // A sleeve follows the torso even when drawn behind both legs.
+        this.behind.detach(...this.behind.renderLayerChildren)
+        if (view === 'side' && this.skin.sideBehind) {
+            this.behind.attach(...this.skin.sideBehind.map(this.joint))
+        }
         for (const bone of this.skin.bones) {
             const { id, x, y } = bone
             const joint = this.joint(id)
@@ -93,6 +101,7 @@ export class Actor {
             }
             joint.position.set(x, y)
             joint.zIndex = bone.layer ?? 0
+            joint.tint = 0xffffff
             joint.angle = 0
             joint.scale.set(1)
         }
@@ -129,6 +138,7 @@ export class Actor {
     destroy() {
         this.timeline?.kill()
         this.effect?.kill()
+        this.behind.detach(...this.behind.renderLayerChildren)
         this.root.destroy({ children: true })
     }
 }

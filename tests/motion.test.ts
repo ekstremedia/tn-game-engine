@@ -82,3 +82,27 @@ test('side strides mirror each other and match the ground speed over two loops',
     assert.equal(left.joint('face').x, 0)
     assert.equal(left.joint('rightArm').zIndex, 3)
 })
+
+test('side views draw the far arm behind both legs and keep the same shoe in front', (t) => {
+    const actor = character(t)
+    const farArm = actor.joint('rightArm')
+    const farLeg = actor.joint('rightThigh')
+    const nearLeg = actor.joint('leftThigh')
+    for (const clip of [walkRight, walkLeft]) {
+        actor.play(clip)
+        const layer = farArm.parentRenderLayer
+        assert.ok(layer)
+        assert.equal(farArm.parent, actor.joint('torso'))
+        assert.ok(!actor.joint('leftArm').parentRenderLayer)
+        for (let frame = 0; frame < 60; frame++) {
+            actor.update(1 / 60)
+            assert.deepEqual(layer.renderLayerChildren, [farArm, farLeg, nearLeg])
+        }
+    }
+    actor.play(walk)
+    for (const joint of [farArm, farLeg, nearLeg]) {
+        assert.ok(!joint.parentRenderLayer)
+        assert.equal(joint.tint, 0xffffff)
+    }
+    assert.equal(actor.joint('rightFoot').scale.y, 1)
+})

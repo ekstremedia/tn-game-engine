@@ -143,6 +143,8 @@ export function createAdult({
     }
     return {
         bones,
+        // The mirrored stride keeps the same limbs nearest the viewer.
+        sideBehind: ['rightArm', 'rightThigh', 'leftThigh'],
         initial: 'calm-happy',
         faces: structuredClone(adultExpressions),
         effects: { crying },

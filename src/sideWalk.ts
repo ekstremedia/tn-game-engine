@@ -24,8 +24,10 @@ function sideWalk(direction: 1 | -1): Clip {
         joint('torso').angle = 4
         joint('head').angle = -4
         joint('leftFoot').scale.x = -1
-        joint('rightArm').zIndex = -1
-        joint('leftThigh').zIndex = 1
+        // Keep the far limbs visually distinct where the silhouettes cross.
+        joint('rightArm').tint = 0xcacada
+        joint('rightThigh').tint = 0xb4b4c8
+        joint('rightFoot').scale.set(0.94, 0.85)
         // Turn the face in three-quarter view, including the tear anchors.
         joint('face').x = 15
         const legs = (['left', 'right'] as const).map((side, i) => {
